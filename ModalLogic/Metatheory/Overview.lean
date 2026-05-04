@@ -23,6 +23,24 @@ This file imports all metatheory-related components of the modal logic formaliza
   and Beth definability for K (fully proved). Imports `Overview.lean` and adds
   V-bisimulation theory, product model construction, canonical V-bisimulation,
   the Craig interpolation theorem, and Beth definability.
+
+- **InterpolationS5** (`ModalLogic.Metatheory.InterpolationS5`): Craig interpolation
+  for S5 (fully proved). Generalizes the V-bisimulation machinery to arbitrary axiom
+  sets, proves that product frames preserve equivalence, and establishes both
+  syntactic and semantic Craig interpolation for S5.
+
+- **DisjunctionProperty** (`ModalLogic.Metatheory.DisjunctionProperty`): Formal proof
+  that modal logic K does NOT have the disjunction property. Provides the definition
+  of the disjunction property, the law of excluded middle as a counterexample, and
+  semantic proofs that neither `p` nor `¬p` is a K-theorem.
+
+- **Makinson** (`ModalLogic.Metatheory.Makinson`): Makinson's theorem on Craig
+  interpolation for extensions of S4.3. Defines S4.3 = S4 + the .3 axiom
+  (□(□φ → ψ) ∨ □(□ψ → φ)), proves semantic consistency, canonical frame
+  properties (reflexive, transitive, weakly connected), completeness of S4.3
+  for R-T-WC frames, that S5 extends S4.3, and frame correspondence. The
+  general Makinson theorem (`makinson`) is fully proved modulo
+  `craig_interpolation_S43`, which has one `sorry` in the amalgamation step.
 -/
 
 import ModalLogic.Metatheory.Maximal
@@ -80,4 +98,28 @@ The file includes V-bisimulation theory, product model construction, canonical
 V-bisimulation (zig/zag), and the complete Craig interpolation theorem
 (`craig_interpolation`) together with Beth definability (`beth_definability`).
 All results are sorry-free.
+
+## Craig Interpolation for S5
+
+Craig interpolation for S5 is fully proved in `ModalLogic.Metatheory.InterpolationS5`.
+
+Makinson's theorem (S4.3 and extensions have CIP) is formalized in
+`ModalLogic.Metatheory.Makinson`. The general `makinson` theorem is proved
+by reducing to `craig_interpolation_S43` via S4.3 completeness. The CIP
+for S4.3 has one `sorry` in the frame amalgamation step (the standard
+product model approach does not work because the product of weakly
+connected pre-orders is not necessarily weakly connected).
+The proof adapts the K interpolation proof by:
+1. Generalizing V-bisimulation machinery to arbitrary axiom sets
+2. Proving that product frames preserve equivalence (reflexivity, symmetry, transitivity)
+3. Showing S5 axioms are valid in equivalence frames for the soundness step
+Both syntactic (`syntactic_craig_interpolation_S5`) and semantic
+(`semantic_craig_interpolation_S5`) versions are proved. All results are sorry-free.
+
+## Disjunction Property
+
+The disjunction property for K is formally refuted in
+`ModalLogic.Metatheory.DisjunctionProperty`. The counterexample is the law of
+excluded middle: `⊢K (p ∨ ¬p)` but neither `⊢K p` nor `⊢K ¬p`. All results
+are sorry-free.
 -/

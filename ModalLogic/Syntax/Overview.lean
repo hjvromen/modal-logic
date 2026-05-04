@@ -14,6 +14,7 @@ This file imports all syntax-related components of the modal logic formalization
 - **ProofSystem**: Hilbert-style proof system K
 - **BasicLemmas**: Fundamental lemmas about the proof system
 - **SyntaxLemmas**: Additional syntactic properties and utilities
+- **DeductionTheorem**: The deduction theorem (restricted form + counterexample)
 -/
 
 import ModalLogic.Syntax.Formula
@@ -22,6 +23,7 @@ import ModalLogic.Syntax.ProofSystem
 import ModalLogic.Syntax.BasicLemmas
 import ModalLogic.Syntax.SyntaxLemmas
 import ModalLogic.Syntax.Experimental
+import ModalLogic.Syntax.DeductionTheorem
 
 /-!
 # Modal Logic Syntax

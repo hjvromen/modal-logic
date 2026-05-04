@@ -1,17 +1,8 @@
-This project was edited by [Aristotle](https://aristotle.harmonic.fun).
-
-To cite Aristotle:
-- Tag @Aristotle-Harmonic on GitHub PRs/issues
-- Add as co-author to commits:
-```
-Co-authored-by: Aristotle (Harmonic) <aristotle-harmonic@harmonic.fun>
-```
-
 # Modal Logic in Lean 4
 
 A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 16 normal modal logics** in the modal cube, the **finite model property**, and **decidability**.
 
-**~12,800 lines of Lean · 0 sorry's · Only standard axioms (propext, Classical.choice, Quot.sound)**
+**~14,000 lines of Lean · 1 sorry (S4.3 CIP amalgamation) · Only standard axioms (propext, Classical.choice, Quot.sound)**
 
 ## Highlights
 
@@ -21,8 +12,9 @@ A comprehensive formalization of normal modal propositional logic in [Lean 4](ht
 - **Decidability** of **all 16** logics as `DecidablePred` instances
 - **Frame correspondence**: T ↔ Reflexive, B ↔ Symmetric, 4 ↔ Transitive, 5 ↔ Euclidean, D ↔ Serial
 - **Undefinability** of irreflexivity
-- **Craig interpolation** for modal logic K (fully proved)
+- **Craig interpolation** for modal logics K, S5, and S4.3 (S4.3 modulo one key lemma)
 - **Beth definability** theorem (fully proved)
+- **Disjunction property**: formal proof that K lacks the disjunction property
 - **Universe-polymorphic semantics**: forcing (`forces`) and validity (`fValid`, `FValid`) work over frames in any universe
 - **Local vs. global consequence** with concrete counterexamples
 - **Full axiom audit** via `#print axioms` on every major theorem
@@ -62,6 +54,7 @@ ModalLogic/
 │   ├── ProofSystem.lean        — Hilbert-style proof system K
 │   ├── BasicLemmas.lean        — Weakening, modus ponens, necessitation
 │   ├── SyntaxLemmas.lean       — Derived rule toolkit
+│   ├── DeductionTheorem.lean   — Deduction theorem (restricted form + counterexample)
 │   └── Experimental.lean       — Experimental: type-valued derivations, proof metrics (not imported)
 ├── Semantics/
 │   ├── Overview.lean           — Module overview: imports all semantics components
@@ -87,7 +80,10 @@ ModalLogic/
 │   ├── CompletenessCube.lean    — Completeness for the classical cube
 │   ├── CompletenessKDKB.lean   — Completeness for KD, KB
 │   ├── CompletenessD5.lean     — Completeness for remaining logics
-│   └── Interpolation.lean      — Craig interpolation & Beth definability
+│   ├── Interpolation.lean      — Craig interpolation & Beth definability for K
+│   ├── InterpolationS5.lean    — Craig interpolation for S5
+│   ├── Makinson.lean           — Makinson's theorem: S4.3 and extensions have CIP
+│   └── DisjunctionProperty.lean — K lacks the disjunction property
 └── Cube.lean                   — Unified modal cube with hierarchy theorems
 ```
 
@@ -131,18 +127,56 @@ example (h : ∅ ⊢K p) : ∅ ⊢K □p := ProofK.nec h
 
 ## Craig Interpolation
 
-The project includes a complete proof of **Craig interpolation** for modal logic K:
+The project includes proofs of **Craig interpolation** for K, S5, and S4.3:
+
+### For K
 
 > If `⊢K φ ⊃ ψ`, then there exists an interpolant `θ` with
 > `vars θ ⊆ vars φ ∩ vars ψ`, `⊢K φ ⊃ θ`, and `⊢K θ ⊃ ψ`.
+
+### For S5
+
+> If `S5 ⊢ φ ⊃ ψ`, then there exists an interpolant `θ` with
+> `vars θ ⊆ vars φ ∩ vars ψ`, `S5 ⊢ φ ⊃ θ`, and `S5 ⊢ θ ⊃ ψ`.
+
+### For S4.3 (Makinson's Theorem)
+
+> **Makinson's Theorem** (1970): Every consistent normal extension of S4.3
+> has the Craig interpolation property.
+
+S4.3 extends S4 with the connectedness axiom □(□φ → ψ) ∨ □(□ψ → φ), which
+corresponds to weakly connected frames. The formalization includes:
+- Complete definitions of S4.3 axioms and frame correspondence
+- Proof that S5 extends S4.3 (the 5 axiom implies the .3 axiom)
+- Canonical frame properties (reflexivity, transitivity, weak connectedness)
+- Completeness of S4.3 for R-T-WC frames (`completeness_S43`)
+- General Makinson theorem (`makinson`) fully proved by reducing to S4.3 CIP
+  via completeness + weakening
+- Craig interpolation for S4.3 (`craig_interpolation_S43`) with one `sorry`
+  in the frame amalgamation step — the standard product model approach is
+  provably incorrect for S4.3 (the product of weakly connected pre-orders is
+  not necessarily weakly connected)
 
 The proof architecture includes:
 - **V-bisimulation theory**: a bisimulation notion parameterized by variable set V
 - **Product model construction**: combining two V-bisimilar models into one
 - **Syntactic Craig interpolation**: the core theorem proved via the canonical model method
 - **Semantic interpolation**: derived from the syntactic version via soundness + completeness
-- **Craig interpolation theorem**: the standard formulation
-- **Beth definability**: implicit definability implies explicit definability (fully proved)
+- **Craig interpolation theorem**: the standard formulation (for both K and S5)
+- **Beth definability**: implicit definability implies explicit definability (fully proved, for K)
+- **Product frame preservation**: product frames of equivalence frames are equivalence frames (for S5)
+- **Generalized V-bisimulation**: V-bisimulation machinery generalized to arbitrary axiom sets
+- **S4.3 extension**: S5 proves the .3 axiom; S4.3 frame correspondence results
+
+## Disjunction Property
+
+The project includes a formal proof that K **does not** have the disjunction property:
+
+> The disjunction property states: if `⊢ φ ∨ ψ`, then `⊢ φ` or `⊢ ψ`.
+
+The counterexample is the law of excluded middle: `⊢K (p ∨ ¬p)` is provable
+(it unfolds to `¬p → ¬p`, which is the identity), but neither `⊢K p` nor
+`⊢K ¬p` is provable (by soundness + semantic countermodels).
 
 ## Proof Technique
 
@@ -188,6 +222,10 @@ property and decidability.
 
 - **Blanchette et al.** develop formalizations of various logics in Isabelle,
   including some modal fragments, as part of broader formalization efforts.
+
+## Companion Projects
+
+- **[epistemic-modal-logic](../epistemic-modal-logic)** — A companion formalization of multi-agent epistemic modal logic in Lean 4, building on this project's foundations. Features agent-indexed formulas, group knowledge operators (everyone knows, common knowledge, distributed knowledge), Public Announcement Logic (PAL), bisimulations, completeness for 7 epistemic logics, and formalized puzzles (Muddy Children, etc.). The multi-agent generalization originally planned for this project (§4 of `docs/NEXT_STEPS.md`) is fully superseded by this companion project.
 
 ## References
 

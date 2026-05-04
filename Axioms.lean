@@ -13,9 +13,13 @@ No unexpected axioms (such as `sorry`) should appear.
 import ModalLogic.Metatheory.Overview
 import ModalLogic.Semantics.Overview
 import ModalLogic.Semantics.FMPDecidabilityAll
+import ModalLogic.Metatheory.Makinson
 import ModalLogic.Semantics.FMPEuclidean
 import ModalLogic.Semantics.FMPCluster
 import ModalLogic.Cube
+import ModalLogic.Metatheory.Interpolation
+import ModalLogic.Metatheory.InterpolationS5
+import ModalLogic.Metatheory.DisjunctionProperty
 
 /-!
 # Axiom Audit
@@ -214,3 +218,50 @@ section FMPCluster
 #print axioms Modal.decidable_kd45Valid
 
 end FMPCluster
+
+section DisjunctionProperty
+
+#print axioms DisjunctionProperty
+#print axioms lem_provable_K
+#print axioms var_not_provable
+#print axioms neg_var_not_provable
+#print axioms K_no_disjunction_property
+
+end DisjunctionProperty
+
+section InterpolationS5
+
+#print axioms canonicalVAgreeAX
+#print axioms canonical_zig_consistent_AX
+#print axioms canonical_V_zig_AX
+#print axioms canonical_V_zag_AX
+#print axioms productFrame_reflexive
+#print axioms productFrame_symmetric
+#print axioms productFrame_transitive
+#print axioms S5Axioms_valid_in_equiv_frame
+#print axioms syntactic_craig_interpolation_S5
+#print axioms craig_interpolation_S5
+#print axioms semantic_craig_interpolation_S5
+
+end InterpolationS5
+
+section Makinson
+
+#print axioms DotThreeAxioms
+#print axioms S43Axioms
+#print axioms sem_consS43
+#print axioms canonical_refl_of_T
+#print axioms canonical_trans_of_4
+#print axioms canonical_connected_of_3
+#print axioms S5_proves_dotThree
+#print axioms S43_subset_S5_theorems
+#print axioms S43Axioms_valid_in_rtc_frame
+#print axioms completeness_S43
+#print axioms AX_theorem_iff_S43_theorem
+-- craig_interpolation_S43 has 1 sorry (amalgamation step)
+-- #print axioms craig_interpolation_S43
+#print axioms makinson
+#print axioms makinson_S43
+#print axioms makinson_S5
+
+end Makinson
