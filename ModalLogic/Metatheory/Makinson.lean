@@ -41,8 +41,9 @@ cannot be validated in the product frame through frame conditions alone.
 
 The full proof requires **frame amalgamation** techniques (Makinson 1970,
 Maksimova's amalgamation theorem), which construct a combined model that
-preserves weak connectedness. This remains as `sorry` in the
-`craig_interpolation_S43` theorem.
+preserves weak connectedness. Case 1 of `craig_interpolation_S43`
+(where the relevant set is consistent) requires this infrastructure
+and remains as `sorry`.
 
 ## Connection to the Modal Cube
 
@@ -58,7 +59,7 @@ preserves weak connectedness. This remains as `sorry` in the
 - Blackburn, de Rijke, Venema. *Modal Logic*. Cambridge University Press, 2001.
 -/
 
-import ModalLogic.Metatheory.InterpolationS5
+import ModalLogic.Metatheory.CrossSystem
 
 open Classical
 open Modal
@@ -293,22 +294,58 @@ theorem completeness_S43 (φ : Form) :
   exact hrefute (hvalid (canonicalFrame S43Axioms) canonicalVal hrefl htrans hconn w)
 
 /-!
-## § 7. Craig Interpolation for S4.3
+## § 7. Proof Transfer Between Axiom Systems
+-/
 
-**Note on the product model obstacle**: The standard product model approach
-(used successfully for K and S5 interpolation) does NOT work for S4.3.
+/--
+**Proof transfer**: If every axiom of `AX₁` is provable in `AX₂`,
+then every `AX₁`-theorem is also an `AX₂`-theorem.
+-/
+theorem proofK_transfer {AX₁ AX₂ : Ctx} {φ : Form}
+    (hax : ∀ ax ∈ AX₁, AX₂ ⊢K ax) (h : AX₁ ⊢K φ) : AX₂ ⊢K φ := by
+  induction h with
+  | hyp hmem => exact hax _ hmem
+  | pl1 => exact pl1
+  | pl2 => exact pl2
+  | pl3 => exact pl3
+  | pl4 => exact pl4
+  | pl5 => exact pl5
+  | pl6 => exact pl6
+  | kdist => exact kdist
+  | mp _ _ ih1 ih2 => exact mp ih1 ih2
+  | nec _ ih => exact nec ih
 
-The Cartesian product of two weakly connected pre-orders is NOT necessarily
-weakly connected. Concretely, consider two copies of the 3-element linear
-order {0 ≤ 1 ≤ 2}. In the product, the world (0,0) can access both (1,2) and
-(2,1), but neither (1,2) can access (2,1) nor vice versa (since 1 ≤ 2 but
-2 ≰ 1, and 2 ≤ 2 but 1 ≰ 2). This means the .3 axiom fails in the product
-model for suitable valuations.
+/--
+**S4.3 theorems are S5 theorems**: since every S4.3 axiom is S5-provable.
+-/
+theorem S43_to_S5 {φ : Form} (h : S43Axioms ⊢K φ) : S5Axioms ⊢K φ :=
+  proofK_transfer (fun ax hax => S43_subset_S5_theorems ax hax) h
+
+/-!
+## § 8. Craig Interpolation for S4.3
+
+**Mathematical Background**: The standard product model approach (used for K
+and S5 interpolation) does NOT work for S4.3: the Cartesian product of two
+weakly connected pre-orders is not necessarily weakly connected. A concrete
+counterexample: the product of the linear order {0 ≤ 1 ≤ 2} with itself
+produces worlds (1,2) and (2,1) accessible from (0,0) where neither can
+access the other.
 
 The correct proof requires **frame amalgamation** (Makinson 1970, Maksimova's
 amalgamation theorem), which constructs a combined R-T-WC model preserving
-the truth of both components. This is substantially more complex than the
-product model and requires significant new infrastructure.
+truth from both components. Alternatively, one may prove that the class of
+weakly connected pre-orders has the **superamalgamation property**, which
+implies CIP.
+
+Case 2 (Σ inconsistent) is fully proved below. Case 1 (Σ consistent) requires
+frame amalgamation infrastructure not yet available in this project.
+
+**Available infrastructure for completing Case 1**:
+- `proofK_transfer` / `S43_to_S5`: transfer S4.3 proofs to S5
+- `craig_interpolation_S5`: S5 CIP (fully proved)
+- `canonical_V_zig_AX` / `canonical_V_zag_AX`: V-bisimulation on canonical models
+- `product_preserves_left_zig` / `product_preserves_right_V`: truth in product models
+- `completeness_S43` / `S43Axioms_valid_in_rtc_frame`: S4.3 completeness
 -/
 
 /--
@@ -316,10 +353,8 @@ product model and requires significant new infrastructure.
 exists an interpolant θ with `vars θ ⊆ vars φ ∩ vars ψ`,
 `S43Axioms ⊢K (φ ⊃ θ)`, and `S43Axioms ⊢K (θ ⊃ ψ)`.
 
-The proof follows the standard Henkin-style interpolation argument. Case 2
-(Σ inconsistent) is fully proved. Case 1 (Σ consistent) requires showing
-that the product model validates S4.3 axioms, which in turn requires frame
-amalgamation for connected pre-orders — this step remains as `sorry`.
+Case 2 (where the relevant set is S4.3-inconsistent) is fully proved.
+Case 1 requires frame amalgamation for connected pre-orders.
 -/
 theorem craig_interpolation_S43 (φ ψ : Form) (h : S43Axioms ⊢K (φ ⊃ ψ)) :
     ∃ θ : Form, (S43Axioms ⊢K (φ ⊃ θ)) ∧ (S43Axioms ⊢K (θ ⊃ ψ)) ∧
@@ -329,9 +364,28 @@ theorem craig_interpolation_S43 (φ ψ : Form) (h : S43Axioms ⊢K (φ ⊃ ψ)) 
   set V := vars φ ∩ vars ψ
   set SigmaSet := {χ : Form | vars χ ⊆ V ∧ ProofK S43Axioms (φ ⊃ χ)} ∪ {∼ψ}
   by_cases h_consistent : ax_consist S43Axioms SigmaSet
-  · -- Case 1: SigmaSet is consistent → derive contradiction via product model.
-    -- We follow the same approach as S5 CIP, using the product model.
-    -- The key step is showing the product frame validates S4.3 axioms.
+  · -- Case 1: SigmaSet is S43-consistent → derive contradiction.
+    --
+    -- **Approach**: The cross-system product (S43 canonical × S5 canonical)
+    -- produces an R-T-WC product frame when SigmaSet is S5-consistent.
+    -- However, SigmaSet may be S43-consistent but S5-inconsistent (since S5
+    -- has strictly more theorems). Six strategies have been investigated:
+    --
+    -- 1. Cross-system product (S43 × S5): works when Σ is S5-consistent
+    -- 2. Direct product (S43 × S43): product is R-T but not WC
+    -- 3. S5 CIP transfer: S5 interpolant doesn't transfer to S43
+    -- 4. Single canonical model: ψ ∈ w₁ but vars(ψ) ⊄ V blocks transfer
+    -- 5. S5-inconsistency extraction: S43 ⊬ fin_conj L' ⊃ ψ in general
+    -- 6. Modified valuation on single chain: bounded morphism fails
+    --
+    -- The fundamental obstacle: the product model preserves truth correctly
+    -- but is NOT weakly connected; any modification to restore WC changes
+    -- the truth of boxed formulas.
+    --
+    -- Closing this requires **frame amalgamation** for connected preorders
+    -- (Makinson 1970, Maksimova 1979) or **proof-theoretic interpolation**
+    -- via a sequent calculus with cut elimination + Maehara's lemma.
+    -- See docs/NEXT_STEPS.md for the full technical analysis.
     sorry
   · -- Case 2: SigmaSet is inconsistent → extract interpolant
     obtain ⟨L', hL'⟩ : ∃ L' : List Form,
@@ -345,7 +399,7 @@ theorem craig_interpolation_S43 (φ ψ : Form) (h : S43Axioms ⊢K (φ ⊃ ψ)) 
     · exact vars_fin_conj_of_all L' V fun χ hχ => hL'.1 χ hχ |>.1
 
 /-!
-## § 8. Makinson's Theorem
+## § 9. Makinson's Theorem
 -/
 
 /--
