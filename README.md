@@ -1,21 +1,25 @@
 # Modal Logic in Lean 4
 
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Lean 4](https://img.shields.io/badge/Lean-4.28.0-blue.svg)](https://leanprover.github.io/lean4/doc/)
+
+
 A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 16 normal modal logics** in the modal cube, the **finite model property**, and **decidability**.
 
-**~14,000 lines of Lean · 1 sorry (S4.3 CIP amalgamation) · Only standard axioms (propext, Classical.choice, Quot.sound)**
+**~15,400 lines of Lean · 1 `sorry` (S4.3 CIP amalgamation step) · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
 
 ## Highlights
 
 - **Soundness and completeness** for all **16 distinct** normal modal logics obtainable from subsets of {T, B, 4, D, 5}:
   K, KT, KB, K4, K5, KD, KTB, S4, KB4, KDB, KD4, KD5, K45, KB5, KD45, S5
-- **Finite model property** via filtration for **all 16** logics: K, T, KD, KB, S5, K4, S4, KD4, KTB, KDB, KB4, KB5, K5, KD5, K45, and KD45
+- **Finite model property** via filtration for **all 16** logics: K, KT, KD, KB, S5, K4, S4, KD4, KTB, KDB, KB4, KB5, K5, KD5, K45, and KD45
 - **Decidability** of **all 16** logics as `DecidablePred` instances
 - **Frame correspondence**: T ↔ Reflexive, B ↔ Symmetric, 4 ↔ Transitive, 5 ↔ Euclidean, D ↔ Serial
 - **Undefinability** of irreflexivity
 - **Craig interpolation** for modal logics K, S5, and S4.3 (S4.3 modulo one key lemma)
 - **Beth definability** theorem (fully proved)
 - **Disjunction property**: formal proof that K lacks the disjunction property
-- **Universe-polymorphic semantics**: forcing (`forces`) and validity (`fValid`, `FValid`) work over frames in any universe
+- **Universe-polymorphic forcing relation**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) is universe-polymorphic. The meta-theoretic results (consistency, canonical model, completeness, Makinson) are stated at universe `0`, which suffices because the canonical witness frame `⟨ℕ, Eq⟩` lives in `Type 0`.
 - **Local vs. global consequence** with concrete counterexamples
 - **Full axiom audit** via `#print axioms` on every major theorem
 
@@ -102,7 +106,7 @@ Additional files:
 
 ```bash
 git clone <this-repo>
-cd modal-logic-lean4
+cd modal-logic
 lake build
 ```
 
@@ -150,12 +154,21 @@ corresponds to weakly connected frames. The formalization includes:
 - Proof that S5 extends S4.3 (the 5 axiom implies the .3 axiom)
 - Canonical frame properties (reflexivity, transitivity, weak connectedness)
 - Completeness of S4.3 for R-T-WC frames (`completeness_S43`)
-- General Makinson theorem (`makinson`) fully proved by reducing to S4.3 CIP
-  via completeness + weakening
-- Craig interpolation for S4.3 (`craig_interpolation_S43`) with one `sorry`
-  in the frame amalgamation step — the standard product model approach is
-  provably incorrect for S4.3 (the product of weakly connected pre-orders is
-  not necessarily weakly connected)
+- The reduction `makinson : (S43 ⊆ AX ∧ AX-axioms valid in R-T-WC frames) → AX has CIP`
+  is fully proved by completeness + weakening — but it factors through
+  `craig_interpolation_S43`, which retains one `sorry` (see below).
+- `makinson_S43` (CIP for S4.3 itself) and `makinson` therefore inherit the
+  same `sorry`.
+- `makinson_S5` is **unconditional**: it factors through the sorry-free
+  `craig_interpolation_S5` from `InterpolationS5.lean`.
+- The remaining `sorry` lives in one branch of `craig_interpolation_S43`,
+  in the frame amalgamation step.  The standard product-model approach
+  fails for S4.3 because the product of weakly connected pre-orders is
+  not necessarily weakly connected.  Six alternative strategies were
+  investigated (see the comment at `Makinson.lean` line 369–388);
+  closing this gap requires either Maksimova-style frame amalgamation
+  for connected pre-orders or a proof-theoretic interpolation argument
+  via a sequent calculus with cut elimination plus Maehara's lemma.
 
 The proof architecture includes:
 - **V-bisimulation theory**: a bisimulation notion parameterized by variable set V
@@ -193,48 +206,106 @@ For logics beyond K, the canonical model's accessibility relation is shown to sa
 
 ## Related Work
 
-Several formalizations of modal logic have been carried out in other proof assistants.
-This project distinguishes itself by covering **all 16 normal modal logics** in the
-modal cube with full soundness and completeness, together with the finite model
-property and decidability.
+Mechanized metatheory for modal logic has been pursued in Coq, Isabelle/HOL,
+Lean 3, and Lean 4.  The table below summarizes coverage of the closest
+prior work; one-paragraph deltas follow.  The headline distinction of the
+present development is **uniform soundness, completeness, finite model
+property, and decidability for all 16 normal modal logics in the modal cube**,
+together with **Craig interpolation for K and S5** and **Makinson's
+theorem reduced to a single localized amalgamation gap** for S4.3 — all in
+Lean 4 / Mathlib.
 
-| Project | Prover | Logics | Completeness | FMP | Decidability |
-|---------|--------|--------|--------------|-----|--------------|
-| **This project** | Lean 4 / Mathlib | All 16 | ✓ (all 16) | ✓ (all 16) | ✓ (all 16) |
-| Bentzen (2021) | Lean 4 | K, S5 | ✓ (K, S5) | ✗ | ✗ |
-| From (2021) | Isabelle | K, KT, S4, S5 | ✓ (4 logics) | ✗ | ✗ |
-| Doczkal & Smolka (2016) | Coq | K, K* (PDL) | ✓ | ✓ (K*) | ✓ (K*) |
-| Blanchette et al. (2014) | Isabelle | Various | Varies | Varies | Varies |
+| Project | Prover | Logics covered | Completeness | FMP | Decidability | CIP |
+|---|---|---|---|---|---|---|
+| **This project** | Lean 4 / Mathlib | All 16 cube logics + S4.3 | ✓ (16) | ✓ (16) | ✓ (16) | ✓ K, S5; S4.3 modulo amalgamation |
+| Bentzen (CLAR 2021) | Lean 3 | K, T, S4, B, S5 | ✓ | ✗ | ✗ | ✗ |
+| From, AFP 2018 / JLC 2025 | Isabelle/HOL | K to S5 (epistemic; abstract canonical model) | ✓ | ✗ | ✗ | ✗ |
+| From (CPP 2025) | Isabelle/HOL | Synthetic-completeness framework | ✓ (framework) | ✗ | ✗ | ✗ |
+| Benzmüller, Claus & Sultana (PxTP 2015) | Isabelle/HOL (HOL embedding) | The cube via inclusion proofs | n/a (uses Sahlqvist) | ✗ | ✗ | ✗ |
+| Doczkal & Smolka (CPP 2012; JAR 2016; CPP 2018) | Coq/Ssreflect | K, K\*, CTL, PDL (incl. converse) | ✓ | ✓ | ✓ | ✗ |
+| Obendrauf et al. (ITP 2024) | Lean 4 / Mathlib | Coalition logic with common knowledge | ✓ | n/a | n/a | ✗ |
 
-- **Bentzen** formalizes a Hilbert-style proof system for K and S5 in Lean 4,
-  with soundness and completeness via canonical models. Our project extends this
-  approach to all 16 logics and adds the finite model property and decidability.
+- **Bentzen** (Lean 3, CLAR 2021, LNAI 13040 pp. 459–467; repo `bbentzen/mpl`)
+  formalizes a Henkin-style completeness proof for S5 in a Mendelson-style
+  Hilbert system; the source covers K, T, S4, B, and S5 by adding/removing
+  axioms.  No FMP, decidability, or interpolation.  The present project
+  is in Lean 4, covers the full 16-logic cube uniformly, and adds FMP,
+  decidability, and Craig interpolation.
 
-- **From** (Isabelle, Archive of Formal Proofs) provides completeness proofs for
-  K, KT, S4, and S5 using a synthetic completeness method. Our work covers
-  12 additional logics (including the D and 5 families) and provides a unified
-  canonical model framework.
+- **Halkjær From** is the closest competitor.  Her *Epistemic Logic:
+  Completeness of Modal Logics* (AFP 2018) proves completeness for K, T,
+  KB, K4, S4, and S5 in Isabelle/HOL via a Henkin-style canonical model.
+  Her *Formalized Soundness and Completeness of Epistemic and Public
+  Announcement Logic* (JLC 2025, doi:10.1093/logcom/exae054) parameterizes
+  the canonical model construction over an axiom set so that strong
+  completeness for any K-to-S5 system in the family follows from a single
+  abstract result, and lifts it to PAL.  Her *Isabelle/HOL Framework for
+  Synthetic Completeness Proofs* (CPP 2025, pp. 171–186) gives a generic
+  framework for synthetic completeness applicable across logics.  Our work
+  is complementary in two respects: it is in Lean 4 / Mathlib (a different
+  ecosystem), and it adds the finite model property, decidability instances,
+  Craig interpolation for K and S5, and a formalization of Makinson's
+  theorem for extensions of S4.3 — none of which are addressed by From.
 
-- **Doczkal & Smolka** formalize constructive completeness and decidability for
-  the modal μ-calculus fragment K* (PDL without iteration) in Coq. Their approach
-  emphasizes constructive methods and proof-theoretic decidability, complementing
-  our classical canonical model approach.
+- **Benzmüller, Claus & Sultana** (PxTP 2015, EPTCS 186, pp. 27–41)
+  *Systematic Verification of the Modal Logic Cube in Isabelle/HOL*
+  is the closest prior work in spirit: they verify the *inclusion
+  relations* between the eight classical-cube logics in Isabelle/HOL via
+  a shallow embedding into HOL, leveraging Sahlqvist completeness off the
+  shelf rather than constructing canonical models.  Their goal is
+  cube-internal hierarchy verification; ours is end-to-end metatheory
+  (deep syntactic proof system, canonical model, soundness, completeness,
+  FMP, decidability) for all 16 logics including the D and 5 extensions.
 
-- **Blanchette et al.** develop formalizations of various logics in Isabelle,
-  including some modal fragments, as part of broader formalization efforts.
+- **Doczkal & Smolka** (and Doczkal & Bard, CPP 2018) formalize
+  constructive soundness, completeness, decidability, and the small-model
+  property for K, K\*, CTL, and PDL (with and without converse) in
+  Coq/Ssreflect, packaged as the `comp-dec-modal` coq-community library.
+  Relevant references include *Constructive Completeness for Modal Logic
+  with Transitive Closure* (CPP 2012, LNCS 7677, pp. 224–239) for K and K\*,
+  *Completeness and Decidability Results for CTL in Constructive Type Theory*
+  (JAR 2016, doi:10.1007/s10817-016-9361-9), and *Completeness and
+  Decidability of Converse PDL in the Constructive Type Theory of Coq*
+  (CPP 2018, pp. 42–52).  Their work emphasizes constructive,
+  proof-theoretic decidability via tableau systems for richer logics
+  (K\*, CTL, PDL); ours is classical, canonical-model based, and
+  exhaustively covers the modal cube.
 
-## Companion Projects
+- **Obendrauf, Verbrugge, Hansen & Renne** *Lean Formalization of
+  Completeness Proof for Coalition Logic with Common Knowledge*
+  (ITP 2024, LIPIcs vol. 309, paper 28) is a recent Lean 4 / Mathlib
+  formalization of coalition logic with common knowledge.  Their setting
+  is multi-agent modal logic with group-knowledge operators; ours is
+  single-agent and concentrates on the full cube and its meta-theory.
+  The two efforts are largely complementary, and a multi-agent
+  generalization is pursued in a companion project.
 
-- **[epistemic-modal-logic](../epistemic-modal-logic)** — A companion formalization of multi-agent epistemic modal logic in Lean 4, building on this project's foundations. Features agent-indexed formulas, group knowledge operators (everyone knows, common knowledge, distributed knowledge), Public Announcement Logic (PAL), bisimulations, completeness for 7 epistemic logics, and formalized puzzles (Muddy Children, etc.). The multi-agent generalization originally planned for this project (§4 of `docs/NEXT_STEPS.md`) is fully superseded by this companion project.
+- Earlier formalizations of fragments of modal logic in Isabelle/HOL,
+  Coq, and HOL Light (e.g., Berghofer, Tews, Lammich) target individual
+  logics or specific results rather than the cube as a whole; we omit
+  them from the table for brevity.
 
 ## References
 
+### Textbook references
 - Blackburn, de Rijke, and Venema. *Modal Logic*. Cambridge University Press, 2001.
 - Chellas, Brian F. *Modal Logic: An Introduction*. Cambridge University Press, 1980.
 - Hughes and Cresswell. *A New Introduction to Modal Logic*. Routledge, 1996.
-- Bentzen, Bruno. *A Henkin-style completeness proof for the modal logic S5*. 2021.
-- From, Asta Halkjær. *Formalizing Henkin-Style Completeness of an Axiomatic System for Propositional Logic*. AFP, 2021.
-- Doczkal, Christian and Smolka, Gert. *Completeness and Decidability Results for CTL in Coq*. Journal of Automated Reasoning, 2016.
+
+### Mechanized metatheory of modal logic
+- Bentzen, Bruno. *A Henkin-style completeness proof for the modal logic S5.*  In *Logic and Argumentation* (CLAR 2021), Springer LNAI 13040, pp. 459–467, 2021.  Source: https://github.com/bbentzen/mpl (Lean 3).
+- Benzmüller, Christoph, Maximilian Claus, and Nik Sultana. *Systematic Verification of the Modal Logic Cube in Isabelle/HOL.*  EPTCS 186 (PxTP 2015), pp. 27–41, 2015.
+- Doczkal, Christian and Gert Smolka. *Constructive Completeness for Modal Logic with Transitive Closure.*  CPP 2012, LNCS 7677, pp. 224–239.
+- Doczkal, Christian and Gert Smolka. *Completeness and Decidability Results for CTL in Constructive Type Theory.*  *Journal of Automated Reasoning*, 2016, doi:10.1007/s10817-016-9361-9.
+- Doczkal, Christian and Joachim Bard. *Completeness and Decidability of Converse PDL in the Constructive Type Theory of Coq.*  CPP 2018, pp. 42–52.
+- From, Asta Halkjær. *Epistemic Logic: Completeness of Modal Logics.*  Archive of Formal Proofs, 2018.  https://isa-afp.org/entries/Epistemic_Logic.html
+- From, Asta Halkjær. *Formalized Soundness and Completeness of Epistemic and Public Announcement Logic.*  *Journal of Logic and Computation*, vol. 35, no. 6, exae054, 2025, doi:10.1093/logcom/exae054.
+- From, Asta Halkjær. *An Isabelle/HOL Framework for Synthetic Completeness Proofs.*  CPP 2025, pp. 171–186, doi:10.1145/3703595.3705882.
+- Obendrauf, Sven, Rineke Verbrugge, Helle Hvid Hansen, and Bryan Renne. *Lean Formalization of Completeness Proof for Coalition Logic with Common Knowledge.*  ITP 2024, LIPIcs vol. 309, paper 28.
+
+### Background for our specific results
+- Makinson, David. *Some embedding theorems for modal logic.*  Notre Dame Journal of Formal Logic, 1971.
+- Maksimova, Larisa. *Interpolation theorems in modal logic and amalgamable varieties of topological Boolean algebras.*  Algebra and Logic, 1979.
 
 ## License
 

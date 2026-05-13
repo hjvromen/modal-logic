@@ -22,7 +22,6 @@ import ModalLogic.Syntax.Derived
 import ModalLogic.Syntax.ProofSystem
 import ModalLogic.Syntax.BasicLemmas
 import ModalLogic.Syntax.SyntaxLemmas
-import ModalLogic.Syntax.Experimental
 import ModalLogic.Syntax.DeductionTheorem
 
 /-!
