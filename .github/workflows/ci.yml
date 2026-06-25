@@ -2,29 +2,82 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-
-# Cancel previous runs on the same branch/PR
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Install elan
+      - name: Restore Lean cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+            .lake/build
+          key: ${{ runner.os }}-lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-
+
+      - name: Install elan (Lean toolchain manager)
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Get Mathlib cache
-        run: lake exe cache get
+      - name: Print Lean version
+        run: lean --version
 
-      - name: Build project
-        run: lake build
+      - name: Download Mathlib cache
+        run: lake exe cache get || true
+
+      # Build everything and capture output so we can inspect warnings.
+      # `tee` preserves the live log while saving it for the sorry guard.
+      - name: Build
+        run: lake build 2>&1 | tee build.log
+
+      # FAIL on any `sorry`. A bare `sorry` emits the warning
+      # "declaration uses 'sorry'"; warnings do not fail `lake build` by
+      # default, so we grep for it explicitly. We also catch the literal
+      # token as a backstop in case warning text changes across Lean versions.
+      - name: Guard against sorry
+        run: |
+          if grep -iE "declaration uses 'sorry'|uses 'sorry'" build.log; then
+            echo "::error::A proof uses 'sorry'. The development must be sorry-free."
+            exit 1
+          fi
+          echo "No sorry warnings in build output."
+
+      # AXIOM AUDIT. `Axioms.lean` runs `#print axioms` on every certified
+      # theorem. Those are elaboration-time messages; re-elaborating the file
+      # with `lake env lean` reproduces them on stdout regardless of cache
+      # state. We FAIL if any forbidden axiom appears:
+      #   - sorryAx          : a `sorry` reached a certified theorem
+      #   - ofReduceBool     : `native_decide` reached a certified theorem
+      #                        (we permit it only inside the `modal_decide`
+      #                        tactic, which no audited theorem invokes)
+      #   - Lean.trustCompiler / Lean.ofReduceBool : trust-the-compiler escapes
+      # Permitted axioms are exactly: propext, Classical.choice, Quot.sound.
+      - name: Axiom audit
+        run: |
+          set -o pipefail
+          lake env lean Axioms.lean 2>&1 | tee axioms.out
+          if grep -E "sorryAx|ofReduceBool|Lean\.trustCompiler|Lean\.ofReduceBool" axioms.out; then
+            echo "::error::Forbidden axiom in the certified set (sorryAx/ofReduceBool/trustCompiler). See axioms.out."
+            exit 1
+          fi
+          echo "Axiom audit clean: only propext / Classical.choice / Quot.sound."
+
+      # Optional but recommended: surface the audit log as a build artifact so a
+      # reviewer can read the full `#print axioms` output without re-running CI.
+      - name: Upload axiom audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-audit
+          path: axioms.out

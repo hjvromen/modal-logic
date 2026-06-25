@@ -181,10 +181,10 @@ theorem DB5_proves_T : ∀ φ, (KDBAxioms ∪ K5Axioms) ⊢K (□ φ ⊃ φ) := 
   apply proof_lift;
   case AX₁ => exact KDBAxioms ∪ K4Axioms;
   · intro ψ hψ;
-    cases hψ <;> simp_all +decide [ KDBAxioms, K4Axioms ];
+    cases hψ <;> simp_all [ KDBAxioms, K4Axioms ];
     obtain ⟨ ψ, rfl ⟩ := ‹∃ ψ_1, ψ = □ ψ_1 ⟹ □ □ ψ_1›;
     apply B5_proves_4 ψ |> fun h => proof_lift (by
-    intro ψ hψ; cases hψ <;> simp_all +decide [ KB5Axioms, KDAxioms, KBAxioms, K5Axioms ] ;) h;
+    intro ψ hψ; cases hψ <;> simp_all [ KB5Axioms, KDAxioms, KBAxioms, K5Axioms ] ;) h;
   · exact DB4_proves_T φ
 
 end Modal

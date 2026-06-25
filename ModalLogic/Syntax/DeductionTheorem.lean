@@ -118,7 +118,7 @@ theorem deduction_noNec :
   have h_induction : ∀ {Δ : Ctx} {ψ : Form}, ProofK_noNec (Γ ∪ {φ}) ψ → ProofK_noNec Γ (φ ⟹ ψ) := by
     intros Δ ψ hψ; induction hψ with
     | hyp hmem =>
-    by_cases h : ‹Form› = φ <;> simp_all +decide;
+    by_cases h : ‹Form› = φ <;> simp_all;
     · exact ProofK_noNec.identity;
     · exact ProofK_noNec.mp ( ProofK_noNec.pl1 ) ( ProofK_noNec.hyp hmem )
     | pl1 =>

@@ -68,7 +68,7 @@ theorem completeness_K4 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK K4Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK K4Axioms φ := fin_conj_repeat sem_consK4 hL_subset hneg_conj
+    have hprf_φ : ProofK K4Axioms φ := fin_conj_repeat (sem_consK4 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -131,7 +131,7 @@ theorem completeness_KTB (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK KTBAxioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK KTBAxioms φ := fin_conj_repeat sem_consKTB hL_subset hneg_conj
+    have hprf_φ : ProofK KTBAxioms φ := fin_conj_repeat (sem_consKTB : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -211,7 +211,7 @@ theorem completeness_KB4 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK KB4Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK KB4Axioms φ := fin_conj_repeat sem_consKB4 hL_subset hneg_conj
+    have hprf_φ : ProofK KB4Axioms φ := fin_conj_repeat (sem_consKB4 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -295,7 +295,7 @@ theorem completeness_K5 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK K5Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK K5Axioms φ := fin_conj_repeat sem_consK5 hL_subset hneg_conj
+    have hprf_φ : ProofK K5Axioms φ := fin_conj_repeat (sem_consK5 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons

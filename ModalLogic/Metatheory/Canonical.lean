@@ -198,6 +198,7 @@ theorem truthLemma (AX : Ctx) :
 /--
 **Completeness for K**: If φ is valid in all frames, then φ is provable in K.
 -/
+
 theorem completeness_K (φ : Form) :
   (∀ (F : Frame.{0}) (v : ℕ → F.states → Prop) (w : F.states), forces F v w φ) →
   ProofK ∅ φ := by
@@ -214,7 +215,7 @@ theorem completeness_K (φ : Form) :
       have : ψ ∈ {∼φ} := hall ψ hmem
       exact Set.mem_singleton_iff.mp this
     have hneg_conj : ProofK ∅ (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK ∅ φ := fin_conj_repeat sem_consK hL_subset hneg_conj
+    have hprf_φ : ProofK ∅ φ := fin_conj_repeat (sem_consK : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -252,7 +253,7 @@ theorem completeness_T (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK TAxioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK TAxioms φ := fin_conj_repeat sem_consT hL_subset hneg_conj
+    have hprf_φ : ProofK TAxioms φ := fin_conj_repeat (sem_consT : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -306,7 +307,7 @@ theorem completeness_S4 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK S4Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK S4Axioms φ := fin_conj_repeat sem_consS4 hL_subset hneg_conj
+    have hprf_φ : ProofK S4Axioms φ := fin_conj_repeat (sem_consS4 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -606,7 +607,7 @@ theorem completeness_S5 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK S5Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK S5Axioms φ := fin_conj_repeat sem_consS5 hL_subset hneg_conj
+    have hprf_φ : ProofK S5Axioms φ := fin_conj_repeat (sem_consS5 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons

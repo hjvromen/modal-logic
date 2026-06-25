@@ -90,16 +90,16 @@ theorem euclidSubframe_filtration_transitive (F : Frame) (v : Nat → F.states �
     let F_sub : Frame := ⟨Subtype P, fun x y => F.rel x.1 y.1⟩
     let v_sub := fun n (x : F_sub.states) => v n x.1
     Transitive (filtrationFrame F_sub v_sub φ).rel := by
-  simp_all +decide [ Transitive ];
+  simp_all [ Transitive ];
   intro x y z;
-  rcases x with ⟨ x, hx ⟩ ; rcases y with ⟨ y, hy ⟩ ; rcases z with ⟨ z, hz ⟩ ; simp_all +decide ;
+  rcases x with ⟨ x, hx ⟩ ; rcases y with ⟨ y, hy ⟩ ; rcases z with ⟨ z, hz ⟩ ; simp_all ;
   rintro ⟨ a, b, ha, hb, hab ⟩ ⟨ c, d, hc, hd, hcd ⟩;
   refine' ⟨ a, d, _, _, _ ⟩;
   · exact ha;
   · exact hd;
   · apply transEuclid_P_sees_cluster hT hE;
     exact a.2;
-    grind +splitImp
+    exact euclid_succ_in_cluster' hE c.2 hcd
 
 /-!
 ## § 3. Validity and Satisfiability Definitions
@@ -228,8 +228,9 @@ lemma finite_model_to_fin_trans_euclid {F : Frame} [Fintype F.states]
   · exact fun i j k hij hjk => hEuclid hij hjk;
   · use fun n i => v n ( e.symm i ), e w;
     convert forces_equiv e _ _ _ _ |>.1 h;
-    · grind;
-    · grind +extAll
+    ·
+      aesop;
+    · aesop
 
 /-
 Transfer to Fin n preserving serial + transitive + Euclidean.

@@ -177,57 +177,139 @@ noncomputable def filtrationVal (F : Frame) (v : Nat → F.states → Prop)
 ## § 4. Filtration Lemma (Truth Preservation)
 -/
 
+private lemma subformula_of_mem_branch {φ ψ χ : Form}
+    (hmem : ψ ∈ subformulas χ) (hχ : χ ∈ subformulas φ) : ψ ∈ subformulas φ := by
+  induction φ with
+  | bot => simp [subformulas] at hχ; subst hχ; exact hmem
+  | var _ => simp [subformulas] at hχ; subst hχ; exact hmem
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at hχ
+    rcases hχ with rfl | hχ | hχ
+    · exact hmem
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ hχ))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ hχ))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at hχ
+    rcases hχ with rfl | hχ | hχ
+    · exact hmem
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ hχ))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ hχ))
+  | box φ' ih =>
+    simp [subformulas] at hχ
+    rcases hχ with rfl | hχ
+    · exact hmem
+    · exact List.mem_cons_of_mem _ (ih hχ)
+
 /-- If □ψ ∈ subformulas φ, then ψ ∈ subformulas φ. By induction on φ. -/
 lemma box_subformula_imp_subformula {φ ψ : Form} :
     Form.box ψ ∈ subformulas φ → ψ ∈ subformulas φ := by
-  have h_pos : ∀ φ, ∀ ψ, Form.box ψ ∈ subformulas φ → ψ ∈ subformulas φ := by
-    intro φ ψ hψ;
-    induction' φ with φ ψ hψ φ ψ hψ hψ' φ hψ hψ' hψ'' ψ hψ hψ' hψ'' <;> simp_all +decide [ subformulas ];
-    · grind +splitImp;
-    · grind +qlia;
-    · cases hψ <;> simp_all +decide;
-      exact Or.inr ( mem_subformulas_self _ );
-  exact h_pos φ ψ
+  intro h
+  induction φ with
+  | bot => simp [subformulas] at h
+  | var _ => simp [subformulas] at h
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | box φ' ih =>
+    simp [subformulas] at h
+    rcases h with rfl | h
+    · exact List.mem_cons_of_mem _ (mem_subformulas_self _)
+    · exact List.mem_cons_of_mem _ (ih h)
 
 /-- If ψ₁ & ψ₂ ∈ subformulas φ, then ψ₁ ∈ subformulas φ. By induction on φ. -/
 lemma and_subformula_left {φ ψ₁ ψ₂ : Form} :
     Form.and ψ₁ ψ₂ ∈ subformulas φ → ψ₁ ∈ subformulas φ := by
-  induction' φ with _ _ _ _ _ φ₁ φ₂ ih₁ ih₂ φ' ih' <;> simp_all +decide [ subformulas ];
-  · grind +suggestions;
-  · grind +ring
+  intro h
+  induction φ with
+  | bot => simp [subformulas] at h
+  | var _ => simp [subformulas] at h
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with ⟨rfl, rfl⟩ | h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (mem_subformulas_self _))
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | box φ' ih =>
+    simp [subformulas] at h
+    exact List.mem_cons_of_mem _ (ih h)
 
 /-- If ψ₁ & ψ₂ ∈ subformulas φ, then ψ₂ ∈ subformulas φ. By induction on φ. -/
 lemma and_subformula_right {φ ψ₁ ψ₂ : Form} :
     Form.and ψ₁ ψ₂ ∈ subformulas φ → ψ₂ ∈ subformulas φ := by
-  -- By definition of subformulas, if ψ₁ ⋏ ψ₂ is in the subformulas of φ, then both ψ₁ and ψ₂ must be in the subformulas of φ.
-  intro h_sub
-  have h_and : ψ₁ ⋏ ψ₂ ∈ subformulas φ := h_sub
-  have h_ψ₂ : ψ₂ ∈ subformulas φ := by
-    revert h_and φ; (
-    -- By definition of subformulas, if ψ₁ ⋏ ψ₂ is in the subformulas of φ, then ψ₂ must be in the subformulas of φ.
-    intros φ h_sub
-    induction' φ with φ ψ₁ ψ₂ ih₁ ih₂ generalizing ψ₁ ψ₂ <;> simp_all +decide [ subformulas ];
-    · grind +suggestions;
-    · grind +ring;
-    · grind);
-  exact h_ψ₂
+  intro h
+  induction φ with
+  | bot => simp [subformulas] at h
+  | var _ => simp [subformulas] at h
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with ⟨rfl, rfl⟩ | h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (mem_subformulas_self _))
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | box φ' ih =>
+    simp [subformulas] at h
+    exact List.mem_cons_of_mem _ (ih h)
 
 /-- If ψ₁ ⊃ ψ₂ ∈ subformulas φ, then ψ₁ ∈ subformulas φ. By induction on φ. -/
 lemma impl_subformula_left {φ ψ₁ ψ₂ : Form} :
     Form.impl ψ₁ ψ₂ ∈ subformulas φ → ψ₁ ∈ subformulas φ := by
-  intro h; induction φ <;> simp_all +decide [ subformulas ] ;
-  · grind +ring;
-  · grind +suggestions
+  intro h
+  induction φ with
+  | bot => simp [subformulas] at h
+  | var _ => simp [subformulas] at h
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with ⟨rfl, rfl⟩ | h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (mem_subformulas_self _))
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | box φ' ih =>
+    simp [subformulas] at h
+    exact List.mem_cons_of_mem _ (ih h)
 
 /-- If ψ₁ ⊃ ψ₂ ∈ subformulas φ, then ψ₂ ∈ subformulas φ. By induction on φ. -/
 lemma impl_subformula_right {φ ψ₁ ψ₂ : Form} :
     Form.impl ψ₁ ψ₂ ∈ subformulas φ → ψ₂ ∈ subformulas φ := by
-  induction φ <;> simp_all +decide only [subformulas];
-  · aesop;
-  · aesop;
-  · aesop;
-  · grind +suggestions;
-  · aesop
+  intro h
+  induction φ with
+  | bot => simp [subformulas] at h
+  | var _ => simp [subformulas] at h
+  | and φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | impl φ₁ φ₂ ih₁ ih₂ =>
+    simp [subformulas] at h
+    rcases h with ⟨rfl, rfl⟩ | h | h
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (mem_subformulas_self _))
+    · exact List.mem_cons_of_mem _ (List.mem_append_left _ (ih₁ h))
+    · exact List.mem_cons_of_mem _ (List.mem_append_right _ (ih₂ h))
+  | box φ' ih =>
+    simp [subformulas] at h
+    exact List.mem_cons_of_mem _ (ih h)
 
 /--
 **Filtration Lemma**: For any subformula ψ of φ, truth in the original model
@@ -254,7 +336,6 @@ theorem filtration_lemma (F : Frame) (v : Nat → F.states → Prop) (φ : Form)
     constructor <;> intro h;
     · intro q hq;
       obtain ⟨ y, hy ⟩ := Quotient.exists_rep q;
-      -- By definition of filtrationFrame, we know that there exist x' and y' such that x~x', y~y', and F.rel x' y'.
       obtain ⟨x', y', hx', hy', hxy'⟩ : ∃ x' y', subfmlEquiv F v φ x x' ∧ subfmlEquiv F v φ y y' ∧ F.rel x' y' := by
         unfold filtrationFrame at hq; aesop;
       have h_forces_y' : forces F v y' h₁ := by
@@ -265,11 +346,11 @@ theorem filtration_lemma (F : Frame) (v : Nat → F.states → Prop) (φ : Form)
         exact hy' _ ( box_subformula_imp_subformula hψ ) |>.2 h_forces_y';
       exact hy ▸ h₂ y ( by
         exact box_subformula_imp_subformula hψ ) |>.1 h_forces_y;
-    · intro y hy; have := h; simp_all +decide [ forces ] ;
-      contrapose! h;
-      refine' ⟨ ⟦y⟧, _, _ ⟩ <;> simp_all +decide [ filtrationFrame ];
-      · exact ⟨ x, subfmlEquiv_refl _, y, subfmlEquiv_refl _, hy ⟩;
-      · grind +suggestions
+    · intro y hy;
+      have hrel : (filtrationFrame F v φ).rel ⟦x⟧ ⟦y⟧ := by
+        simp_all [filtrationFrame]
+        exact ⟨x, subfmlEquiv_refl _, y, subfmlEquiv_refl _, hy⟩
+      exact (h₂ y (box_subformula_imp_subformula hψ)).mpr (h ⟦y⟧ hrel)
 
 /-!
 ## § 5. Finiteness of the Filtration
@@ -289,7 +370,7 @@ noncomputable instance filtration_finite (F : Frame) (v : Nat → F.states → P
     exact Set.toFinite _;
   refine' h_finite.of_injective _ _;
   exact fun q => ⟨ _, ⟨ q.out, rfl ⟩ ⟩;
-  intro q₁ q₂ h_eq; simp_all +decide [ funext_iff] ;
+  intro q₁ q₂ h_eq; simp_all [ funext_iff] ;
   rw [ ← Quotient.out_eq q₁, ← Quotient.out_eq q₂ ];
   exact Quotient.sound fun ψ hψ => by specialize h_eq ψ; aesop;
 

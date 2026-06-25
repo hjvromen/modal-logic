@@ -5,7 +5,7 @@
 
 A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 16 normal modal logics** in the modal cube, the **finite model property**, and **decidability**.
 
-**~15,400 lines of Lean · 1 `sorry` (S4.3 CIP amalgamation step) · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
+**~15,500 lines of Lean · 1 `sorry` (S4.3 CIP amalgamation step) · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
 
 ## Highlights
 
@@ -17,8 +17,9 @@ A comprehensive formalization of normal modal propositional logic in [Lean 4](ht
 - **Undefinability** of irreflexivity
 - **Craig interpolation** for modal logics K, S5, and S4.3 (S4.3 modulo one key lemma)
 - **Beth definability** theorem (fully proved)
-- **Disjunction property**: formal proof that K lacks the disjunction property
-- **Universe-polymorphic forcing relation**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) is universe-polymorphic. The meta-theoretic results (consistency, canonical model, completeness, Makinson) are stated at universe `0`, which suffices because the canonical witness frame `⟨ℕ, Eq⟩` lives in `Type 0`.
+- **Disjunction property**: formal proof that all 16 cube logics lack the disjunction property
+- **`modal_decide` tactic**: a reflection-based decision tactic for K-validity via finite model checking
+- **Universe-polymorphic semantics**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) and semantic consistency (`sem_cons`) are universe-polymorphic. The meta-theoretic results (canonical model, completeness, Makinson) are stated at universe `0`, which suffices because the canonical witness frame lives in `Type 0`.
 - **Local vs. global consequence** with concrete counterexamples
 - **Full axiom audit** via `#print axioms` on every major theorem
 
@@ -74,11 +75,14 @@ ModalLogic/
 │   ├── FMPEuclidean.lean       — FMP + decidability for K5, KD5
 │   ├── FMPCluster.lean         — FMP + decidability for K45, KD45
 │   ├── LargestFiltration.lean  — Largest filtration infrastructure
-│   └── LocalConsequence.lean   — Local vs. global consequence
+│   ├── LocalConsequence.lean   — Local vs. global consequence
+│   └── ModalDecide.lean        — `modal_decide` tactic for K-validity
 ├── Metatheory/
 │   ├── Overview.lean           — Module overview: imports all metatheory components
 │   ├── CompletenessOverview.lean — Documentation: completeness proof strategy overview
-│   ├── Maximal.lean            — Maximal consistent sets, Lindenbaum's lemma
+│   ├── MaximalDefs.lean         — Semantic consistency, finite conjunctions, axiomatic consistency
+│   ├── MaximalLindenbaum.lean   — Key technical lemmas, Lindenbaum's lemma
+│   ├── Maximal.lean            — Maximal consistent sets: derived properties and API
 │   ├── Canonical.lean          — Canonical model and truth lemma
 │   ├── CompletenessCube.lean    — Completeness for the classical cube
 │   ├── CompletenessKDKB.lean   — Completeness for KD, KB
@@ -86,7 +90,7 @@ ModalLogic/
 │   ├── Interpolation.lean      — Craig interpolation & Beth definability for K
 │   ├── InterpolationS5.lean    — Craig interpolation for S5
 │   ├── Makinson.lean           — Makinson's theorem: S4.3 and extensions have CIP
-│   └── DisjunctionProperty.lean — K lacks the disjunction property
+│   └── DisjunctionProperty.lean — All 16 cube logics lack the disjunction property
 └── Cube.lean                   — Unified modal cube with hierarchy theorems
 ```
 
@@ -182,13 +186,17 @@ The proof architecture includes:
 
 ## Disjunction Property
 
-The project includes a formal proof that K **does not** have the disjunction property:
+The project includes a formal proof that **all 16 cube logics** do not have
+the disjunction property:
 
 > The disjunction property states: if `⊢ φ ∨ ψ`, then `⊢ φ` or `⊢ ψ`.
 
-The counterexample is the law of excluded middle: `⊢K (p ∨ ¬p)` is provable
-(it unfolds to `¬p → ¬p`, which is the identity), but neither `⊢K p` nor
-`⊢K ¬p` is provable (by soundness + semantic countermodels).
+The counterexample is the law of excluded middle: `⊢ (p ∨ ¬p)` is provable
+in every normal modal logic (it unfolds to `¬p → ¬p`), but neither `⊢ p`
+nor `⊢ ¬p` is provable (by soundness + the one-element frame with
+appropriate valuation). A general theorem `DP_fails_of_valid_in_unit_frame`
+covers all axiom sets whose axioms are valid in the one-element frame,
+from which the 16 individual results follow as one-liners.
 
 ## Proof Technique
 

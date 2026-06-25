@@ -139,10 +139,14 @@ theorem euclidSubframe_filtration_euclidean (F : Frame) (v : Nat → F.states �
     let F_sub : Frame := ⟨Subtype P, fun x y => F.rel x.1 y.1⟩
     let v_sub := fun n (x : F_sub.states) => v n x.1
     Euclidean (filtrationFrame F_sub v_sub φ).rel := by
-  simp_all +decide [ Euclidean ];
+  simp_all [ Euclidean ];
   rintro ⟨ x, hx ⟩ ⟨ y, hy ⟩ ⟨ z, hz ⟩ ⟨ a, b, ha, hb, hab ⟩ ⟨ c, d, hc, hd, hcd ⟩;
   refine' ⟨ b, d, hb, hd, _ ⟩;
-  grind
+  have hb_in := euclid_succ_in_cluster' hE a.2 hab
+  have hd_in := euclid_succ_in_cluster' hE c.2 hcd
+  obtain ⟨yb, hyb1, hyb2⟩ := hb_in
+  obtain ⟨yd, hyd1, hyd2⟩ := hd_in
+  exact euclid_cluster' hE hyb1 hyb2 hyd1 hyd2
 
 /-!
 ## § 4. Validity and Satisfiability Definitions

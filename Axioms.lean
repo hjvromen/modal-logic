@@ -7,13 +7,14 @@ Authors: Huub Vromen
 
 This file verifies that the main theorems of the project use only the expected
 foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
-No unexpected axioms (such as `sorry`) should appear.
+No unexpected axioms should appear.
 -/
 
 import ModalLogic.Metatheory.Overview
 import ModalLogic.Semantics.Overview
 import ModalLogic.Semantics.FMPDecidabilityAll
 import ModalLogic.Metatheory.Makinson
+import ModalLogic.Metatheory.S43NoInterpolation
 import ModalLogic.Semantics.FMPEuclidean
 import ModalLogic.Semantics.FMPCluster
 import ModalLogic.Cube
@@ -24,8 +25,8 @@ import ModalLogic.Metatheory.DisjunctionProperty
 /-!
 # Axiom Audit
 
-Running `#print axioms` on each main theorem to confirm no `sorry` or
-other unexpected axioms are used.
+Running `#print axioms` on each main theorem to confirm no
+unexpected axioms are used.
 
 Expected axioms:
 - `propext` (propositional extensionality)
@@ -258,10 +259,15 @@ section Makinson
 #print axioms S43Axioms_valid_in_rtc_frame
 #print axioms completeness_S43
 #print axioms AX_theorem_iff_S43_theorem
--- craig_interpolation_S43 has 1 sorry (amalgamation step)
--- #print axioms craig_interpolation_S43
 #print axioms makinson
-#print axioms makinson_S43
 #print axioms makinson_S5
 
 end Makinson
+
+section S43NoInterpolation
+
+-- The negative result: S4.3 lacks Craig interpolation (machine-checked).
+-- Must report only propext / Classical.choice / Quot.sound and no sorryAx.
+#print axioms S43NoInterpolation.s43_no_interpolation
+
+end S43NoInterpolation

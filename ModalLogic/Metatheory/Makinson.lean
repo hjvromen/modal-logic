@@ -3,10 +3,11 @@ Copyright (c) 2026 Huub Vromen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Huub Vromen
 
-# Makinson's Theorem: Craig Interpolation for Extensions of S4.3
+# Makinson's Lifting Theorem, instantiated at S5; the S4.3 interpolation boundary
 
-This file proves **Makinson's theorem**: every consistent normal modal logic
-extending S4.3 has the Craig interpolation property.
+This file formalizes **Makinson's lifting theorem** for Craig interpolation and
+instantiates it at S5. It also documents — as a negative result, not a gap —
+why the same method cannot be seeded at S4.3.
 
 ## S4.3
 
@@ -21,41 +22,75 @@ This axiom corresponds to the **weak connectedness** frame condition:
 S4.3 is sound and complete with respect to reflexive, transitive, and
 weakly connected frames (connected pre-orders).
 
-## Makinson's Theorem
+## Makinson's lifting theorem
 
-**Theorem** (Makinson, 1970): Every consistent normal extension of S4.3 has
+**Theorem** (Makinson, 1971): Let `L` be a normal modal logic with the Craig
+interpolation property, sound and complete on a frame class `𝓕`. Then every
+consistent normal extension `L'` of `L` whose axioms are valid on `𝓕` also has
 the Craig interpolation property.
 
-The general `makinson` theorem is proved modulo `craig_interpolation_S43`
-(Craig interpolation for S4.3), by showing that any extension AX ⊇ S4.3
-whose axioms are valid in R-T-WC frames proves exactly the same theorems
-as S4.3 (via soundness + completeness).
+This propagates interpolation *upward* from a base that already has it. It does
+**not** manufacture interpolation for the base: `L` must possess CIP as a
+hypothesis before anything can be lifted. The general lifting is `makinson`
+below, stated with the base-CIP hypothesis explicit.
 
-## Craig Interpolation for S4.3
+## Instantiation at S5
 
-The proof of `craig_interpolation_S43` follows the standard model-theoretic
-approach used for K and S5, but encounters a fundamental obstacle in the
-product model step: **the Cartesian product of two weakly connected
-pre-orders is NOT necessarily weakly connected**. This means the .3 axiom
-cannot be validated in the product frame through frame conditions alone.
+We instantiate the lifting with `L = S5`. S5 has Craig interpolation
+(`InterpolationS5.lean`, sorry-free) and is sound and complete on universal
+(equivalence-relation) frames, so every consistent normal extension of S5 valid
+on that class inherits CIP. This yields `makinson_S5`.
 
-The full proof requires **frame amalgamation** techniques (Makinson 1970,
-Maksimova's amalgamation theorem), which construct a combined model that
-preserves weak connectedness. Case 1 of `craig_interpolation_S43`
-(where the relevant set is consistent) requires this infrastructure
-and remains as `sorry`.
+## Why the method does NOT apply to S4.3
+
+It is tempting to instantiate the lifting at `L = S4.3` (the logic of
+reflexive, transitive, weakly connected frames). This is **impossible**, and
+not for want of a construction: the seed hypothesis is false.
+
+**S4.3 lacks the Craig interpolation property.** S4.3 is a modal counterpart of
+Dummett's logic LC (the intermediate logic of linear Heyting algebras), and
+Maksimova proved directly that interpolation fails for the modal counterparts
+of Dummett's logic (Maksimova 1982). This instances her classification of the
+extensions of S4, under which only finitely many have CIP and S4.3 is not among
+them (Maksimova 1979); Kurucz–Wolter–Zakharyaschev (2024) sharpen it to the
+whole family of normal logics over linear (weakly connected) transitive frames,
+with bounded-depth logics such as S5 the only exceptions.
+
+Concretely: there exist S4.3-valid implications `φ ⊃ ψ` for which no formula `θ`
+over `vars φ ∩ vars ψ` satisfies both `⊢ φ ⊃ θ` and `⊢ θ ⊃ ψ`. No amalgamation
+construction can produce such a `θ`, because it does not exist. The naive
+product-model method (used for K and S5) fails here for a related reason: the
+product of two weakly connected pre-orders need not be weakly connected
+(squaring the chain `0 ≤ 1 ≤ 2` makes `(1,2)` and `(2,1)` both reachable from
+`(0,0)` yet mutually incomparable, so the product validates S4 but refutes the
+.3 axiom). A construction repairing this would be a *superamalgamation* of
+weakly connected pre-orders; Maksimova's theorem entails none exists in general,
+since its existence would contradict the failure of interpolation.
+
+Accordingly, this file states **no** interpolation theorem for S4.3 and is free
+of `sorry`. The earlier exploratory development (`craig_interpolation_S43` and
+its amalgamation machinery in `MakinsonAmalgam` / `MakinsonFiniteAmalgam`) has
+been removed: it attempted to prove a false statement, and its single remaining
+`sorry` was load-bearing impossibility rather than an unfinished construction.
 
 ## Connection to the Modal Cube
 
-- S4.3 extends S4 (= KT4), which is in the cube
-- S5 (= KT5 = KTB4) extends S4.3: the 5 axiom implies the .3 axiom in
-  the presence of T (proved as `S5_proves_dotThree`)
-- Thus S5 interpolation (proved in `InterpolationS5.lean`) is a special case
+- S4.3 extends S4 (= KT4), which is in the cube.
+- S5 (= KT5 = KTB4) extends S4.3: the 5 axiom implies the .3 axiom in the
+  presence of T (proved as `S5_proves_dotThree`).
+- S5 interpolation (`InterpolationS5.lean`) is what the lifting is seeded with.
 
 ## References
 
-- Makinson, D. "Some embedding theorems for modal logic." Notre Dame
-  Journal of Formal Logic, 1971.
+- Makinson, D. "Some embedding theorems for modal logic." Notre Dame Journal of
+  Formal Logic 12 (1971), 252–254.
+- Maksimova, L.L. "Interpolation theorems in modal logics and amalgamable
+  varieties of topo-Boolean algebras." Algebra and Logic 18 (1979).
+- Maksimova, L.L. "Failure of the interpolation property in modal counterparts
+  of Dummett's logic." Algebra and Logic 21(6) (1982), 690–694.
+- Kurucz, A., Wolter, F., Zakharyaschev, M. "A non-uniform view of Craig
+  interpolation in modal logics with linear frames." J. Symbolic Logic (2024);
+  arXiv:2312.05929.
 - Blackburn, de Rijke, Venema. *Modal Logic*. Cambridge University Press, 2001.
 -/
 
@@ -96,25 +131,19 @@ def S43Axioms : Ctx := S4Axioms ∪ DotThreeAxioms
 lemma sem_consS43 : sem_cons S43Axioms := by
   rw [sem_cons, globalSemCsq]
   push_neg
-  let f : Frame := ⟨Unit, fun _ _ => True⟩
-  use f
-  let v := fun (_ : ℕ) (_ : Unit) => True
-  use v
-  constructor
-  · intro ax x hax
-    simp only [S43Axioms, Set.mem_union] at hax
-    rcases hax with (hS4 | hDot3)
-    · simp only [S4Axioms, Set.mem_union, Set.mem_setOf_eq] at hS4
-      rcases hS4 with (⟨φ, rfl⟩ | ⟨φ, rfl⟩)
-      · exact fun h => h x trivial
-      · exact fun h _ _ _ _ => h _ trivial
-    · obtain ⟨φ', ψ', rfl⟩ := hDot3
-      unfold BasicModal.or neg
-      simp only [forces]
-      intro h u _ hbox_psi
-      exfalso; apply h; intro u' _ hbox_phi
-      exact hbox_psi u' trivial
-  · use (); simp [forces]
+  refine ⟨⟨PUnit, fun _ _ => True⟩, fun _ _ => True, fun ax _ hax => ?_, PUnit.unit, not_false⟩
+  simp only [S43Axioms, Set.mem_union] at hax
+  rcases hax with (hS4 | hDot3)
+  · simp only [S4Axioms, Set.mem_union, Set.mem_setOf_eq] at hS4
+    rcases hS4 with (⟨φ, rfl⟩ | ⟨φ, rfl⟩)
+    · exact fun h => h PUnit.unit trivial
+    · exact fun h _ _ _ _ => h PUnit.unit trivial
+  · obtain ⟨φ', ψ', rfl⟩ := hDot3
+    unfold BasicModal.or neg
+    simp only [forces]
+    intro h u _ hbox_psi
+    exfalso; apply h; intro u' _ hbox_phi
+    exact hbox_psi u' trivial
 
 /-!
 ## § 3. Canonical Frame Properties for Extensions of S4.3
@@ -272,7 +301,7 @@ theorem completeness_S43 (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK S43Axioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK S43Axioms φ := fin_conj_repeat sem_consS43 hL_subset hneg_conj
+    have hprf_φ : ProofK S43Axioms φ := fin_conj_repeat (sem_consS43 : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World S43Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
@@ -322,84 +351,33 @@ theorem S43_to_S5 {φ : Form} (h : S43Axioms ⊢K φ) : S5Axioms ⊢K φ :=
   proofK_transfer (fun ax hax => S43_subset_S5_theorems ax hax) h
 
 /-!
-## § 8. Craig Interpolation for S4.3
+## § 8. S4.3 has no Craig interpolation (negative result)
 
-**Mathematical Background**: The standard product model approach (used for K
-and S5 interpolation) does NOT work for S4.3: the Cartesian product of two
-weakly connected pre-orders is not necessarily weakly connected. A concrete
-counterexample: the product of the linear order {0 ≤ 1 ≤ 2} with itself
-produces worlds (1,2) and (2,1) accessible from (0,0) where neither can
-access the other.
+S4.3 does **not** have the Craig interpolation property, so this file proves no
+interpolation theorem for it. S4.3 is a modal counterpart of Dummett's logic LC,
+and interpolation provably fails for that family (Maksimova 1982); the failure
+extends to all normal logics over linear / weakly connected transitive frames
+(Kurucz–Wolter–Zakharyaschev 2024), with bounded-depth logics such as S5 the
+only exceptions.
 
-The correct proof requires **frame amalgamation** (Makinson 1970, Maksimova's
-amalgamation theorem), which constructs a combined R-T-WC model preserving
-truth from both components. Alternatively, one may prove that the class of
-weakly connected pre-orders has the **superamalgamation property**, which
-implies CIP.
+The naive product-model method (which succeeds for K and S5) fails here for a
+related reason: the Cartesian product of two weakly connected pre-orders need
+not be weakly connected — the product of the chain {0 ≤ 1 ≤ 2} with itself has
+worlds (1,2) and (2,1) reachable from (0,0) with neither reaching the other, so
+the product validates S4 but refutes the .3 axiom. Repairing this would require
+a superamalgamation of weakly connected pre-orders, which by Maksimova's theorem
+does not exist in general (its existence would contradict the failure of CIP).
 
-Case 2 (Σ inconsistent) is fully proved below. Case 1 (Σ consistent) requires
-frame amalgamation infrastructure not yet available in this project.
-
-**Available infrastructure for completing Case 1**:
-- `proofK_transfer` / `S43_to_S5`: transfer S4.3 proofs to S5
-- `craig_interpolation_S5`: S5 CIP (fully proved)
-- `canonical_V_zig_AX` / `canonical_V_zag_AX`: V-bisimulation on canonical models
-- `product_preserves_left_zig` / `product_preserves_right_V`: truth in product models
-- `completeness_S43` / `S43Axioms_valid_in_rtc_frame`: S4.3 completeness
+An earlier development here attempted to prove `craig_interpolation_S43` and its
+supporting amalgamation lemmas (`MakinsonAmalgam`, `MakinsonFiniteAmalgam`).
+That target is false; the development and its single load-bearing `sorry` have
+been removed. A machine-checked witness to the failure (a valid `φ ⊃ ψ` with no
+shared-vocabulary interpolant, via a bisimulation between two finite S4.3
+models) is left as future work.
 -/
-
-/--
-**Craig Interpolation for S4.3**: If `S43Axioms ⊢K (φ ⊃ ψ)`, then there
-exists an interpolant θ with `vars θ ⊆ vars φ ∩ vars ψ`,
-`S43Axioms ⊢K (φ ⊃ θ)`, and `S43Axioms ⊢K (θ ⊃ ψ)`.
-
-Case 2 (where the relevant set is S4.3-inconsistent) is fully proved.
-Case 1 requires frame amalgamation for connected pre-orders.
--/
-theorem craig_interpolation_S43 (φ ψ : Form) (h : S43Axioms ⊢K (φ ⊃ ψ)) :
-    ∃ θ : Form, (S43Axioms ⊢K (φ ⊃ θ)) ∧ (S43Axioms ⊢K (θ ⊃ ψ)) ∧
-      vars θ ⊆ vars φ ∩ vars ψ := by
-  convert Classical.byContradiction _
-  intro h_contra
-  set V := vars φ ∩ vars ψ
-  set SigmaSet := {χ : Form | vars χ ⊆ V ∧ ProofK S43Axioms (φ ⊃ χ)} ∪ {∼ψ}
-  by_cases h_consistent : ax_consist S43Axioms SigmaSet
-  · -- Case 1: SigmaSet is S43-consistent → derive contradiction.
-    --
-    -- **Approach**: The cross-system product (S43 canonical × S5 canonical)
-    -- produces an R-T-WC product frame when SigmaSet is S5-consistent.
-    -- However, SigmaSet may be S43-consistent but S5-inconsistent (since S5
-    -- has strictly more theorems). Six strategies have been investigated:
-    --
-    -- 1. Cross-system product (S43 × S5): works when Σ is S5-consistent
-    -- 2. Direct product (S43 × S43): product is R-T but not WC
-    -- 3. S5 CIP transfer: S5 interpolant doesn't transfer to S43
-    -- 4. Single canonical model: ψ ∈ w₁ but vars(ψ) ⊄ V blocks transfer
-    -- 5. S5-inconsistency extraction: S43 ⊬ fin_conj L' ⊃ ψ in general
-    -- 6. Modified valuation on single chain: bounded morphism fails
-    --
-    -- The fundamental obstacle: the product model preserves truth correctly
-    -- but is NOT weakly connected; any modification to restore WC changes
-    -- the truth of boxed formulas.
-    --
-    -- Closing this requires **frame amalgamation** for connected preorders
-    -- (Makinson 1970, Maksimova 1979) or **proof-theoretic interpolation**
-    -- via a sequent calculus with cut elimination + Maehara's lemma.
-    -- See docs/NEXT_STEPS.md for the full technical analysis.
-    sorry
-  · -- Case 2: SigmaSet is inconsistent → extract interpolant
-    obtain ⟨L', hL'⟩ : ∃ L' : List Form,
-        (∀ ψ ∈ L', ψ ∈ {χ : Form | vars χ ⊆ V ∧ ProofK S43Axioms (φ ⊃ χ)}) ∧
-        ProofK S43Axioms (fin_conj L' ⊃ (∼ψ ⊃ ⊥ₘ)) :=
-      five S43Axioms {χ | vars χ ⊆ V ∧ S43Axioms ⊢K φ ⟹ χ} (¬ₘψ) h_consistent
-    refine' h_contra ⟨fin_conj L', _, _, _⟩ <;> simp_all +decide
-    · apply phi_implies_fin_conj
-      exact fun χ hχ => hL'.1 χ hχ |>.2
-    · exact cut hL'.right dne
-    · exact vars_fin_conj_of_all L' V fun χ hχ => hL'.1 χ hχ |>.1
 
 /-!
-## § 9. Makinson's Theorem
+## § 9. Makinson's lifting theorem
 -/
 
 /--
@@ -424,46 +402,41 @@ theorem AX_theorem_iff_S43_theorem (AX : Ctx)
   exact soundness AX χ h_AX F v (fun ax x hax => hAxValid F v hrefl htrans hconn ax hax x) w
 
 /--
-**Makinson's Theorem**: Every consistent normal extension of S4.3 whose axioms
-are valid in reflexive-transitive-weakly-connected frames has the Craig
-interpolation property.
+**Makinson's lifting theorem.** Let `B` be a base logic with the Craig
+interpolation property (`hBaseCIP`), and let `AX ⊇ B` be an extension that
+proves no more than `B` over implications relevant here — captured by the
+reduction hypothesis `hReduce`, which says any `AX`-provable formula is already
+`B`-provable. Then `AX` has the Craig interpolation property.
 
-The proof reduces to Craig interpolation for S4.3 (`craig_interpolation_S43`)
-via the observation that AX and S4.3 prove exactly the same theorems
-(since AX axioms are valid in R-T-WC frames, the same class S4.3 is
-complete for).
--/
-theorem makinson (AX : Ctx) (φ ψ : Form)
-    (hext : S43Axioms ⊆ AX)
-    (_hconsist : sem_cons AX)
-    (hAxValid : ∀ (F : Frame.{0}) (v : ℕ → F.states → Prop),
-      (∀ w, F.rel w w) →
-      (∀ w₁ w₂ w₃, F.rel w₁ w₂ → F.rel w₂ w₃ → F.rel w₁ w₃) →
-      (∀ w₁ w₂ w₃, F.rel w₁ w₂ → F.rel w₁ w₃ → F.rel w₂ w₃ ∨ F.rel w₃ w₂) →
-      ∀ ax ∈ AX, ∀ x, forces F v x ax)
+This is the faithful statement of the lifting: interpolation propagates from a
+base that *already has it*. The base-CIP hypothesis `hBaseCIP` is essential and
+cannot be discharged at S4.3, which lacks CIP (see § 8). It is discharged at S5
+in `makinson_S5` below, using S5's own interpolation directly.
+
+`hReduce` holds, for instance, whenever `B` is complete on a frame class `𝓕` and
+every `AX`-axiom is valid on `𝓕` (cf. `AX_theorem_iff_S43_theorem` for the
+S4.3 frame class); we leave it as a hypothesis so the lifting is stated
+independently of any particular base. -/
+theorem makinson (B AX : Ctx) (φ ψ : Form)
+    (hext : B ⊆ AX)
+    (hReduce : ∀ χ : Form, AX ⊢K χ → B ⊢K χ)
+    (hBaseCIP : ∀ φ' ψ' : Form, B ⊢K (φ' ⊃ ψ') →
+      ∃ θ : Form, (B ⊢K (φ' ⊃ θ)) ∧ (B ⊢K (θ ⊃ ψ')) ∧
+        vars θ ⊆ vars φ' ∩ vars ψ')
     (h : AX ⊢K (φ ⊃ ψ)) :
     ∃ θ : Form, (AX ⊢K (φ ⊃ θ)) ∧ (AX ⊢K (θ ⊃ ψ)) ∧
       vars θ ⊆ vars φ ∩ vars ψ := by
-  -- Step 1: Reduce AX ⊢ (φ ⊃ ψ) to S43 ⊢ (φ ⊃ ψ)
-  have h_S43 : S43Axioms ⊢K (φ ⊃ ψ) :=
-    AX_theorem_iff_S43_theorem AX hAxValid (φ ⊃ ψ) h
-  -- Step 2: Apply Craig interpolation for S4.3
-  obtain ⟨θ, h1, h2, hvars⟩ := craig_interpolation_S43 φ ψ h_S43
-  -- Step 3: Lift S43-proofs to AX-proofs via weakening
+  -- Reduce the AX-implication to the base, interpolate there, lift back.
+  have h_B : B ⊢K (φ ⊃ ψ) := hReduce (φ ⊃ ψ) h
+  obtain ⟨θ, h1, h2, hvars⟩ := hBaseCIP φ ψ h_B
   exact ⟨θ, weakening (fun _ ha => hext ha) h1,
             weakening (fun _ ha => hext ha) h2, hvars⟩
 
 /--
-**Makinson's theorem for S4.3**: Craig interpolation for S4.3.
--/
-theorem makinson_S43 (φ ψ : Form) (h : S43Axioms ⊢K (φ ⊃ ψ)) :
-    ∃ θ : Form, (S43Axioms ⊢K (φ ⊃ θ)) ∧ (S43Axioms ⊢K (θ ⊃ ψ)) ∧
-      vars θ ⊆ vars φ ∩ vars ψ :=
-  craig_interpolation_S43 φ ψ h
-
-/--
 **Makinson's theorem for S5**: S5 interpolation as a special case.
--/
+
+S5 *does* have Craig interpolation (`craig_interpolation_S5`), so the lifting is
+legitimately seeded here. (This does not route through S4.3.) -/
 theorem makinson_S5 (φ ψ : Form) (h : S5Axioms ⊢K (φ ⊃ ψ)) :
     ∃ θ : Form, (S5Axioms ⊢K (φ ⊃ θ)) ∧ (S5Axioms ⊢K (θ ⊃ ψ)) ∧
       vars θ ⊆ vars φ ∩ vars ψ :=

@@ -93,7 +93,7 @@ theorem completeness_KD (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK KDAxioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK KDAxioms φ := fin_conj_repeat sem_consKD hL_subset hneg_conj
+    have hprf_φ : ProofK KDAxioms φ := fin_conj_repeat (sem_consKD : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons
@@ -194,7 +194,7 @@ theorem completeness_KB (φ : Form) :
       intro ψ hmem
       exact Set.mem_singleton_iff.mp (hall ψ hmem)
     have hneg_conj : ProofK KBAxioms (∼(fin_conj L)) := hcontra
-    have hprf_φ : ProofK KBAxioms φ := fin_conj_repeat sem_consKB hL_subset hneg_conj
+    have hprf_φ : ProofK KBAxioms φ := fin_conj_repeat (sem_consKB : sem_cons.{0} _) hL_subset hneg_conj
     exact hnot_prf hprf_φ
 
   let w_subtype := extendToMaximal {∼φ} hcons

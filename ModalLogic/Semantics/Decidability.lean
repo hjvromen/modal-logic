@@ -111,7 +111,7 @@ theorem forces_eq_of_vars_eq {F : Frame} {v₁ v₂ : Nat → F.states → Prop}
           constructor
           · intro hi hf; exact (ih₂ w (fun n hn x => h n (Finset.mem_union_right _ hn) x)).mp (hi ((ih₁ w (fun n hn x => h n (Finset.mem_union_left _ hn) x)).mpr hf))
           · intro hi hf; exact (ih₂ w (fun n hn x => h n (Finset.mem_union_right _ hn) x)).mpr (hi ((ih₁ w (fun n hn x => h n (Finset.mem_union_left _ hn) x)).mp hf))
-        · simp_all +decide [ vars, forces ];
+        · simp_all [ vars, forces ];
       exact h_ind φ w h
 
 /-!
@@ -138,7 +138,7 @@ lemma forces_equiv {F : Frame} {v : Nat → F.states → Prop} {w : F.states} {�
       · bound;
       · exact hv _ _;
       · aesop;
-      · simp_all +decide [ forces ];
+      · simp_all [ forces ];
       · simp +decide [ *, forces ];
         exact ⟨ fun h y hy => by simpa using h ( e.symm y ) ( by simpa using hy ), fun h y hy => by simpa using h ( e y ) ( by simpa using hy ) ⟩
 
@@ -153,7 +153,7 @@ lemma finite_model_to_fin {F : Frame} [inst : Fintype F.states]
       -- Use Fintype.equivFin to get e : F.states ≃ Fin (Fintype.card F.states).
       obtain ⟨e, he⟩ : ∃ e : F.states ≃ Fin (Fintype.card F.states), True := by
         exact ⟨ Fintype.equivFin _, trivial ⟩
-      generalize_proofs at *; simp_all +decide  ; (
+      generalize_proofs at *; simp_all  ; (
       -- Define rel' on Fin n by rel' i j = F.rel (e.symm i) (e.symm j), and v' k i = v k (e.symm i).
       set rel' : Fin (Fintype.card F.states) → Fin (Fintype.card F.states) → Prop := fun i j => F.rel (e.symm i) (e.symm j)
       set v' : Nat → Fin (Fintype.card F.states) → Prop := fun k i => v k (e.symm i);
@@ -162,7 +162,7 @@ lemma finite_model_to_fin {F : Frame} [inst : Fintype F.states]
         apply forces_equiv e rel' (by
         aesop) v' (by
         aesop)
-      generalize_proofs at *; simp_all +decide ; -- Use the equivalence to transfer the satisfiability.;
+      generalize_proofs at *; simp_all ; -- Use the equivalence to transfer the satisfiability.;
       exact ⟨ rel', v', e w, h ⟩)
 
 /-- Finite satisfiability is equivalent to satisfiability on `Fin n` for some n. -/
@@ -207,7 +207,7 @@ theorem satisfiable_implies_bounded (φ : Form) :
         have h_card : Fintype.card F''.states ≤ Finset.card (Finset.image (fun x => fun ψ : (subformulas φ).toFinset => forces F' v' x ψ) (Set.Finite.toFinset (Set.toFinite (Set.univ : Set F'.states))) ) := by
           have h_card : Fintype.card F''.states ≤ Finset.card (Finset.image (fun x => fun ψ : (subformulas φ).toFinset => forces F' v' x ψ) (Set.Finite.toFinset (Set.toFinite (Set.univ : Set F'.states))) ) := by
             have h_inj : Function.Injective (fun q : F''.states => fun ψ : (subformulas φ).toFinset => forces F' v' (Quotient.out q) ψ) := by
-              intro q₁ q₂ h_eq; simp_all +decide [ funext_iff ] ;
+              intro q₁ q₂ h_eq; simp_all [ funext_iff ] ;
               rw [ ← Quotient.out_eq q₁, ← Quotient.out_eq q₂ ];
               exact Quotient.sound fun ψ hψ => by specialize h_eq ψ; aesop;
             have h_card : Finset.card (Finset.image (fun q : F''.states => fun ψ : (subformulas φ).toFinset => forces F' v' (Quotient.out q) ψ) (Finset.univ : Finset F''.states)) ≤ Finset.card (Finset.image (fun x => fun ψ : (subformulas φ).toFinset => forces F' v' x ψ) (Set.Finite.toFinset (Set.toFinite (Set.univ : Set F'.states))) ) := by
@@ -270,10 +270,16 @@ theorem bForces_iff_forces (n : Nat) (rel : Fin n → Fin n → Bool)
           · simp [bForces, forces];
           · simp [bForces, forces];
           · unfold bForces forces; aesop;
-          · simp_all +decide [ forces, bForces ];
-            grind +ring;
+          · simp_all [ forces, bForces ];
+            rename_i φ' ψ' ihφ ihψ;
+            rw [← ihφ w, ← ihψ w, Bool.eq_false_iff];
+            rcases bForces n rel v w φ' with _ | _ <;> rcases bForces n rel v w ψ' with _ | _ <;> simp;
           · simp +decide [ *, bForces, forces ];
-            grind +ring
+            constructor <;> intro h x;
+            · intro hr; have := h x; rcases rel w x with _ | _ <;> simp_all;
+            · rcases hb : rel w x with _ | _;
+              · exact Or.inl rfl;
+              · exact Or.inr (h x hb)
 
 /-!
 ## § 7. Fin n Satisfiability via Restricted Variables
@@ -288,14 +294,14 @@ theorem finNSatisfiable_iff_bool (φ : Form) (n : Nat) :
     finNSatisfiable φ n ↔
       ∃ (rel : Fin n → Fin n → Bool) (v : Nat → Fin n → Bool) (w : Fin n),
         bForces n rel v w φ = true := by
-          constructor <;> intro h <;> simp_all +decide [ finNSatisfiable ];
+          constructor <;> intro h <;> simp_all [ finNSatisfiable ];
           · obtain ⟨ rel, v, w, h ⟩ := h;
             -- By definition of `forces`, we know that `forces ⟨Fin n, rel⟩ v w φ` holds if and only if `bForces n (fun i j => rel i j = true) (fun k w => v k w = true) w φ` holds.
             have h_bForces : bForces n (fun i j => rel i j = true) (fun k w => v k w = true) w φ = true := by
               convert bForces_iff_forces n _ _ _ φ |>.2 _;
               convert h using 1;
               · aesop;
-              · grind +ring;
+              · ext k w; simp [eq_iff_iff];
             exact ⟨ _, _, _, h_bForces ⟩;
           · obtain ⟨ rel, v, w, hw ⟩ := h
             use fun i j => rel i j = true, fun k w' => v k w' = true, w
@@ -315,7 +321,7 @@ theorem finNSatisfiable_restrict_vars (φ : Form) (n : Nat) :
             · rintro ⟨ rel, v, w, hw ⟩;
               refine' ⟨ rel, _, w, _ ⟩;
               exact fun ⟨ k, hk ⟩ w' => v k w';
-              grind +suggestions;
+              exact (forces_eq_of_vars_eq (fun n hn x => by simp [hn])).mpr hw;
             · unfold finNSatisfiable; aesop;
 
 /-!

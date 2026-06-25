@@ -56,7 +56,7 @@ theorem completeness_KD5 (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consKD5 hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consKD5 : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World KD5Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))
@@ -141,7 +141,7 @@ theorem completeness_KD45 (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consKD45 hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consKD45 : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World KD45Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))
@@ -233,7 +233,7 @@ theorem completeness_KDB (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consKDB hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consKDB : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World KDBAxioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))
@@ -307,7 +307,7 @@ theorem completeness_KD4 (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consKD4 hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consKD4 : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World KD4Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))
@@ -379,7 +379,7 @@ theorem completeness_K45 (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consK45 hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consK45 : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World K45Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))
@@ -442,7 +442,7 @@ theorem completeness_KB5 (φ : Form) :
     rw [fin_ax_consist] at hcontra
     push_neg at hcontra
     have hL_subset : ∀ ψ ∈ L, ψ = ∼φ := fun ψ hmem => Set.mem_singleton_iff.mp (hall ψ hmem)
-    exact hnot_prf (fin_conj_repeat sem_consKB5 hL_subset hcontra)
+    exact hnot_prf (fin_conj_repeat (sem_consKB5 : sem_cons.{0} _) hL_subset hcontra)
   let w_subtype := extendToMaximal {∼φ} hcons
   let w : World KB5Axioms := ⟨w_subtype.val, w_subtype.property.1⟩
   have hneg_φ : World.mem (∼φ) w := w_subtype.property.2 (Set.mem_singleton (∼φ))

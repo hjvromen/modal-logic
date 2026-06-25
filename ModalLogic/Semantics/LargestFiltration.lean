@@ -134,7 +134,8 @@ theorem largestFiltration_lemma (F : Frame) (v : Nat → F.states → Prop) (φ 
   · aesop;
   · simp [forces, filtrationVal, hψ];
   · have h₁' := and_subformula_left hψ; have h₂' := and_subformula_right hψ; aesop;
-  · grind +suggestions;
+  ·
+    have h₁' := impl_subformula_left hψ; have h₂' := impl_subformula_right hψ; simp_all [ forces ] ;;
   · rename_i ψ ih;
     constructor <;> intro h;
     · intro q hq;

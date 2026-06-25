@@ -302,7 +302,9 @@ lemma finite_model_to_fin_ref {F : Frame} [Fintype F.states]
   use fun i j => F.rel (Fintype.equivFin F.states |>.symm i) (Fintype.equivFin F.states |>.symm j);
   use fun x => hRef _;
   use fun n i => v n (Fintype.equivFin F.states |>.symm i), Fintype.equivFin F.states w;
-  grind +suggestions
+  convert forces_equiv _ _ _ _ _ |>.1 h;
+  · simp +decide;
+  · intro n x; simp
 
 /-
 Transferring a model on a finite type to `Fin n` preserves seriality.
@@ -316,7 +318,8 @@ lemma finite_model_to_fin_serial {F : Frame} [Fintype F.states]
   · refine' ⟨ fun n i => v n ( Fintype.equivFin F.states |>.symm i ), Fintype.equivFin F.states w, _ ⟩;
     refine' forces_equiv _ _ _ _ _ |>.1 h;
     · aesop;
-    · grind
+    ·
+      aesop
 
 /-
 Transferring a model on a finite type to `Fin n` preserves symmetry.
@@ -329,7 +332,10 @@ lemma finite_model_to_fin_symm {F : Frame} [Fintype F.states]
   · exact fun i j hij => hSymm hij;
   · refine' ⟨ fun k i => v k ( Fintype.equivFin _ |>.symm i ), _, _ ⟩;
     exact ( Fintype.equivFin F.states ) w;
-    grind +suggestions
+    -- Apply the forces_equiv lemma with the equivalence e being Fintype.equivFin F.states.
+    apply (forces_equiv (Fintype.equivFin F.states) (fun i j => F.rel ((Fintype.equivFin F.states).symm i) ((Fintype.equivFin F.states).symm j)) (by
+    intro x y; simp) (fun k i => v k ((Fintype.equivFin F.states).symm i)) (by
+    aesop)).mp h
 
 /-
 Transferring a model on a finite type to `Fin n` preserves equivalence.
@@ -343,7 +349,8 @@ lemma finite_model_to_fin_equiv {F : Frame} [Fintype F.states]
   · use fun n i => v n (Fintype.equivFin F.states |>.symm i), Fintype.equivFin F.states w;
     convert forces_equiv ( Fintype.equivFin F.states ) _ _ _ _ |>.1 h using 1;
     · aesop;
-    · grind +revert
+    ·
+      aesop
 
 /-!
 ## § 9. Filtration cardinality bound

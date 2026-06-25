@@ -173,7 +173,7 @@ theorem transFiltration_lemma (F : Frame) (v : Nat → F.states → Prop) (φ : 
           · unfold transFiltrationFrame filtrationVal;
             unfold forces; aesop;
           · have := and_subformula_left hψ; have := and_subformula_right hψ; aesop;
-          · grind +suggestions;
+          · have h₁' := impl_subformula_left hψ; have h₂' := impl_subformula_right hψ; simp_all [forces];
           · constructor <;> intro h;
             · have h_trans : ∀ q : (filtrationFrame F v φ).states, Relation.TransGen (filtrationFrame F v φ).rel ⟦x⟧ q → forces F v q.out ‹_› := by
                 intros q hq
@@ -519,7 +519,7 @@ lemma finite_model_to_fin_trans {F : Frame} [Fintype F.states]
     {v : Nat → F.states → Prop} {w : F.states} {φ : Form}
     (hTrans : Transitive F.rel) (h : forces F v w φ) :
     finNTransSatisfiable φ (Fintype.card F.states) := by
-      refine' ⟨ fun i j => F.rel ( Fintype.equivFin F.states |>.symm i ) ( Fintype.equivFin F.states |>.symm j ), _, _ ⟩ <;> simp_all +decide [ Transitive ];
+      refine' ⟨ fun i j => F.rel ( Fintype.equivFin F.states |>.symm i ) ( Fintype.equivFin F.states |>.symm j ), _, _ ⟩ <;> simp_all [ Transitive ];
       · exact fun ⦃x y z⦄ a a_1 => (hTrans a ∘ fun a => a_1) F;
       · refine' ⟨ fun k i => v k ( Fintype.equivFin F.states |>.symm i ), Fintype.equivFin F.states w, _ ⟩;
         convert forces_equiv _ _ _ _ _ using 1;
@@ -543,7 +543,8 @@ lemma finite_model_to_fin_ref_trans {F : Frame} [Fintype F.states]
         convert forces_equiv e _ _ _ _ using 1;
         any_goals tauto;
         · aesop;
-        · grind
+        ·
+          aesop
 
 /-
 Transfer to Fin n preserving serial + transitive.
@@ -572,9 +573,11 @@ lemma finite_model_to_fin_ref_symm {F : Frame} [Fintype F.states]
     finNRefSymmSatisfiable φ (Fintype.card F.states) := by
       obtain ⟨e, he⟩ : ∃ e : F.states ≃ Fin (Fintype.card F.states), True := by
         exact ⟨ Fintype.equivFin _, trivial ⟩;
-      refine' ⟨ fun i j => F.rel ( e.symm i ) ( e.symm j ), _, _ ⟩ <;> simp_all +decide [ Reflexive, Symmetric ];
+      refine' ⟨ fun i j => F.rel ( e.symm i ) ( e.symm j ), _, _ ⟩ <;> simp_all [ Reflexive, Symmetric ];
       refine' ⟨ fun n i => v n ( e.symm i ), e w, _ ⟩;
-      grind +suggestions
+      convert forces_equiv e _ _ _ _ |>.1 h
+      · intro x y; simp
+      · intro n x; simp
 
 /-
 Transfer to Fin n preserving serial + symmetric.
@@ -588,7 +591,9 @@ lemma finite_model_to_fin_serial_symm {F : Frame} [Fintype F.states]
       · exact fun i j hij => hSymm hij;
       · refine' ⟨ fun n i => v n ( Fintype.equivFin _ |>.symm i ), _, _ ⟩;
         exact Fintype.equivFin F.states w;
-        grind +suggestions
+        convert forces_equiv (Fintype.equivFin F.states) _ _ _ _ |>.1 h
+        · intro x y; simp
+        · intro n x; simp
 
 /-
 Transfer to Fin n preserving symmetric + transitive.
@@ -631,8 +636,10 @@ lemma finite_model_to_fin_symm_euclid {F : Frame} [Fintype F.states]
       · exact fun i j k hij hik => hEuclid hij hik;
       · use fun n i => v n (e.symm i), e w;
         convert forces_equiv e _ _ _ _ |>.1 h;
-        · grind +splitIndPred;
-        · grind +splitImp)
+        ·
+          aesop;
+        ·
+          aesop)
 
 /-!
 ## § 13. Bounded Satisfiability

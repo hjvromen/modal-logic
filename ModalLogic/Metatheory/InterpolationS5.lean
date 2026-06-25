@@ -82,7 +82,8 @@ lemma canonical_zig_consistent_AX (AX : Ctx) (V : Finset ℕ)
     have hboxn : ProofK AX (fin_conj (List.map (fun x => Form.box x) L_keep) ⊃ Form.box (fin_conj L_keep)) :=
       fin_conj_boxn
     have hfin_box : World.mem (fin_conj (List.map (fun x => Form.box x) L_keep)) w₂ := by
-      apply fin_conj_mem_maximal; grind
+      apply fin_conj_mem_maximal; (
+      aesop)
     have hbox_conj : World.mem (Form.box (fin_conj L_keep)) w₂ :=
       World.derives w₂ hfin_box hboxn
     apply World.derives w₂ hbox_conj
@@ -113,12 +114,15 @@ theorem canonical_V_zig_AX (AX : Ctx) (V : Finset ℕ)
   obtain ⟨w₂', hw₂'⟩ := lindenbaum AX _ h_consistent;
   refine' ⟨ ⟨ w₂', hw₂'.1 ⟩, _, _ ⟩;
   · exact fun φ hφ => hw₂'.2 ( Or.inl hφ );
-  · intro χ hχ; by_cases h : World.mem χ w₁' <;> simp_all +decide ;
+  · intro χ hχ; by_cases h : World.mem χ w₁' <;> simp_all ;
     · exact hw₂'.2 ( Or.inr ⟨ hχ, h ⟩ );
     · have h_neg : World.mem (∼χ) w₁' :=
         (World.not_mem_iff w₁' χ).mp h;
       have h_neg_vars : vars (∼χ) ⊆ V := by
-        grind +suggestions;
+        -- Since the variables of the negation of χ are the same as the variables of χ, and χ's variables are a subset of V, the negation's variables must also be a subset of V.
+        have h_vars_neg : vars (¬ₘχ) = vars χ := by
+          exact?;
+        exact h_vars_neg.symm ▸ hχ;
       have h_neg_mem : World.mem (∼χ) ⟨w₂', hw₂'.1⟩ :=
         hw₂'.2 ( Or.inr ⟨ h_neg_vars, h_neg ⟩ );
       exact (World.not_mem_iff ⟨w₂', hw₂'.left⟩ χ).mpr h_neg_mem
@@ -134,7 +138,9 @@ theorem canonical_V_zag_AX (AX : Ctx) (V : Finset ℕ)
     ∃ w₁' : World AX,
       (canonicalFrame AX).rel w₁ w₁' ∧ canonicalVAgreeAX AX V w₁' w₂' := by
   convert canonical_V_zig_AX AX V w₂ w₁ ( fun χ hχ => ?_ ) w₂' hR using 1;
-  · grind +locals;
+  ·
+    funext w₁'; simp [canonicalVAgreeAX];
+    exact fun _ => ⟨ fun h χ hχ => ( h χ hχ ).symm, fun h χ hχ => ( h χ hχ ).symm ⟩;
   · exact hZ χ hχ |> Iff.symm
 
 /-!
@@ -192,13 +198,13 @@ theorem S5Axioms_valid_in_equiv_frame (F : Frame.{0})
   rcases hx with ( ⟨ ψ, rfl ⟩ | ⟨ ψ, rfl ⟩ );
   · exact fun h => h x ( hrefl x );
   · simp +decide [ forces ];
-    grind
+    exact fun y hy₁ hy₂ u hu => ⟨ y, htrans _ _ _ ( hsymm _ _ hu ) hy₁, hy₂ ⟩
 
 /-!
 ## § 5. Syntactic Craig Interpolation for S5
 -/
 
-/--
+/-
 **Syntactic Craig Interpolation for S5**: If `S5Axioms ⊢K (φ ⊃ ψ)`, then there
 exists an interpolant θ with `vars θ ⊆ vars φ ∩ vars ψ`, `S5Axioms ⊢K (φ ⊃ θ)`,
 and `S5Axioms ⊢K (θ ⊃ ψ)`.
@@ -248,8 +254,17 @@ theorem syntactic_craig_interpolation_S5 (φ ψ : Form)
           {φ} ∪ {χ : Form | vars χ ⊆ V ∧ χ ∈ w₂.val} ⊆ w₁.val := by
         have := lindenbaum S5Axioms _ h_delta_consistent
         exact ⟨⟨this.choose, this.choose_spec.1⟩, this.choose_spec.2⟩
-      refine' ⟨w₁, _, _⟩ <;> simp_all +decide [Set.subset_def]
-      grind +suggestions
+      refine' ⟨w₁, _, _⟩ <;> simp_all [Set.subset_def]
+      intro χ hχ
+      constructor
+      · -- Forward: χ ∈ w₁ → χ ∈ w₂ by contradiction using maximality
+        intro hχw₁
+        by_contra hχw₂
+        have hχneg : World.mem (∼χ) w₂ := (World.not_mem_iff w₂ χ).mp hχw₂
+        have hχneg_vars : vars (∼χ) ⊆ V := by rw [vars_neg]; exact hχ
+        have hχneg_w₁ : World.mem (∼χ) w₁ := hw₁.2 (∼χ) hχneg_vars hχneg
+        exact World.no_contradiction w₁ χ ⟨hχw₁, hχneg_w₁⟩
+      · exact hw₁.2 χ hχ
     -- Truth lemma
     have h_forces_w1 : forces (canonicalFrame S5Axioms) canonicalVal w₁ φ := by
       exact truthLemma S5Axioms w₁ φ |>.2 hw₁.1
@@ -262,7 +277,7 @@ theorem syntactic_craig_interpolation_S5 (φ ψ : Form)
         (canonicalFrame S5Axioms) canonicalVal canonicalVal V Z := by
       constructor
       · intro w₁ w₂ hZ n hn
-        specialize hZ (Form.var n); simp_all +decide [canonicalVal]
+        specialize hZ (Form.var n); simp_all [canonicalVal]
         exact hZ (by simpa [vars] using hn)
       · intros w₁ w₂ hZ v₁' hv₁'
         apply canonical_V_zig_AX S5Axioms V w₁ w₂ hZ v₁' hv₁'
@@ -357,7 +372,7 @@ theorem syntactic_craig_interpolation_S5 (φ ψ : Form)
       exact five S5Axioms {χ | vars χ ⊆ V ∧ S5Axioms ⊢K φ ⟹ χ} (¬ₘψ) h_consistent
     have h_fin_conj_L'_implies_psi : ProofK S5Axioms (fin_conj L' ⊃ ψ) := by
       apply cut hL'.right; apply dne
-    refine' h_contra ⟨fin_conj L', _, _, _⟩ <;> simp_all +decide
+    refine' h_contra ⟨fin_conj L', _, _, _⟩ <;> simp_all
     · apply phi_implies_fin_conj
       exact fun χ hχ => hL'.1 χ hχ |>.2
     · exact vars_fin_conj_of_all L' V fun χ hχ => hL'.1 χ hχ |>.1

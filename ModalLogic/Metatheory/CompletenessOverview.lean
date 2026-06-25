@@ -9,7 +9,9 @@ Authors: Huub Vromen
 
 This is a documentation-only file describing the completeness proof strategy.
 The actual implementation is in:
-- `ModalLogic.Metatheory.Maximal` — Maximal consistent sets and Lindenbaum's lemma
+- `ModalLogic.Metatheory.MaximalDefs` — Semantic consistency, finite conjunctions, axiomatic consistency
+- `ModalLogic.Metatheory.MaximalLindenbaum` — Key technical lemmas, Lindenbaum's lemma
+- `ModalLogic.Metatheory.Maximal` — Maximal consistent sets: derived properties and API
 - `ModalLogic.Metatheory.Canonical` — Canonical model construction
 - `ModalLogic.Metatheory.MaximalHelpers` — Helper lemmas for maximal consistent sets
 -/
