@@ -5,7 +5,7 @@
 
 A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 16 normal modal logics** in the modal cube, the **finite model property**, and **decidability**.
 
-**~15,500 lines of Lean · 1 `sorry` (S4.3 CIP amalgamation step) · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
+**~15,340 lines of Lean (core library; ~16,007 including root audit/example files) · `sorry`-free · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
 
 ## Highlights
 
@@ -15,11 +15,13 @@ A comprehensive formalization of normal modal propositional logic in [Lean 4](ht
 - **Decidability** of **all 16** logics as `DecidablePred` instances
 - **Frame correspondence**: T ↔ Reflexive, B ↔ Symmetric, 4 ↔ Transitive, 5 ↔ Euclidean, D ↔ Serial
 - **Undefinability** of irreflexivity
-- **Craig interpolation** for modal logics K, S5, and S4.3 (S4.3 modulo one key lemma)
+- **Craig interpolation** for modal logics K and S5 (fully proved)
+- **Makinson's lifting theorem**, instantiated at S5, transferring interpolation from a base logic to its consistent extensions
+- **S4.3 lacks Craig interpolation**: a machine-checked *negative* result (`s43_no_interpolation`), using Maksimova's explicit witness and a finite countermodel — establishing that the cube's interpolation boundary is sharp
 - **Beth definability** theorem (fully proved)
 - **Disjunction property**: formal proof that all 16 cube logics lack the disjunction property
 - **`modal_decide` tactic**: a reflection-based decision tactic for K-validity via finite model checking
-- **Universe-polymorphic semantics**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) and semantic consistency (`sem_cons`) are universe-polymorphic. The meta-theoretic results (canonical model, completeness, Makinson) are stated at universe `0`, which suffices because the canonical witness frame lives in `Type 0`.
+- **Universe-polymorphic semantics**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) and semantic consistency (`sem_cons`) are universe-polymorphic. The meta-theoretic results (canonical model, completeness, the Makinson lifting) are stated at universe `0`, which suffices because the canonical witness frame lives in `Type 0`.
 - **Local vs. global consequence** with concrete counterexamples
 - **Full axiom audit** via `#print axioms` on every major theorem
 
@@ -62,6 +64,7 @@ ModalLogic/
 │   └── Experimental.lean       — Experimental: type-valued derivations, proof metrics (not imported)
 ├── Semantics/
 │   ├── Overview.lean           — Module overview: imports all semantics components
+│   ├── Frame.lean              — Frame definitions and relation properties
 │   ├── Semantics.lean          — Frames, models, forcing, validity (universe-polymorphic)
 │   ├── Soundness.lean          — Soundness theorem (all 16 logics)
 │   ├── Correspondence.lean     — Frame correspondence theory
@@ -87,15 +90,20 @@ ModalLogic/
 │   ├── CompletenessCube.lean    — Completeness for the classical cube
 │   ├── CompletenessKDKB.lean   — Completeness for KD, KB
 │   ├── CompletenessD5.lean     — Completeness for remaining logics
+│   ├── CrossSystem.lean        — Cross-system proof transfer (S4.3 ↔ S5, etc.)
 │   ├── Interpolation.lean      — Craig interpolation & Beth definability for K
 │   ├── InterpolationS5.lean    — Craig interpolation for S5
-│   ├── Makinson.lean           — Makinson's theorem: S4.3 and extensions have CIP
+│   ├── Makinson.lean           — Makinson's lifting theorem; instantiated at S5; S4.3 boundary
+│   ├── S43NoInterpolation.lean — Machine-checked: S4.3 lacks Craig interpolation
+│   ├── MaximalHelpers.lean     — Simplified API for maximal consistent sets
 │   └── DisjunctionProperty.lean — All 16 cube logics lack the disjunction property
 └── Cube.lean                   — Unified modal cube with hierarchy theorems
 ```
 
-Additional files:
-- **`Axioms.lean`** — Runs `#print axioms` on every major theorem to verify no `sorry` or unexpected axioms
+Additional files (repository root):
+- **`ModalLogic.lean`** — Library aggregator (imports all modules)
+- **`Axioms.lean`** — Runs `#print axioms` on every certified theorem to verify no `sorry` and only the standard axioms
+- **`Collapse.lean`** — Axiom collapse results (e.g. T + 5 ⟹ equivalence)
 - **`Examples.lean`** — Worked examples demonstrating the library
 
 ## Quick Start
@@ -146,32 +154,47 @@ The project includes proofs of **Craig interpolation** for K, S5, and S4.3:
 > If `S5 ⊢ φ ⊃ ψ`, then there exists an interpolant `θ` with
 > `vars θ ⊆ vars φ ∩ vars ψ`, `S5 ⊢ φ ⊃ θ`, and `S5 ⊢ θ ⊃ ψ`.
 
-### For S4.3 (Makinson's Theorem)
+### Makinson's lifting theorem (instantiated at S5)
 
-> **Makinson's Theorem** (1970): Every consistent normal extension of S4.3
-> has the Craig interpolation property.
+> **Makinson's lifting theorem** (1971): if a base logic `L` has Craig
+> interpolation and is sound and complete on a frame class `𝓕`, then every
+> consistent normal extension of `L` whose axioms are valid on `𝓕` also has
+> Craig interpolation.
 
-S4.3 extends S4 with the connectedness axiom □(□φ → ψ) ∨ □(□ψ → φ), which
-corresponds to weakly connected frames. The formalization includes:
-- Complete definitions of S4.3 axioms and frame correspondence
-- Proof that S5 extends S4.3 (the 5 axiom implies the .3 axiom)
-- Canonical frame properties (reflexivity, transitivity, weak connectedness)
-- Completeness of S4.3 for R-T-WC frames (`completeness_S43`)
-- The reduction `makinson : (S43 ⊆ AX ∧ AX-axioms valid in R-T-WC frames) → AX has CIP`
-  is fully proved by completeness + weakening — but it factors through
-  `craig_interpolation_S43`, which retains one `sorry` (see below).
-- `makinson_S43` (CIP for S4.3 itself) and `makinson` therefore inherit the
-  same `sorry`.
-- `makinson_S5` is **unconditional**: it factors through the sorry-free
-  `craig_interpolation_S5` from `InterpolationS5.lean`.
-- The remaining `sorry` lives in one branch of `craig_interpolation_S43`,
-  in the frame amalgamation step.  The standard product-model approach
-  fails for S4.3 because the product of weakly connected pre-orders is
-  not necessarily weakly connected.  Six alternative strategies were
-  investigated (see the comment at `Makinson.lean` line 369–388);
-  closing this gap requires either Maksimova-style frame amalgamation
-  for connected pre-orders or a proof-theoretic interpolation argument
-  via a sequent calculus with cut elimination plus Maehara's lemma.
+The theorem `makinson` is stated with the base-interpolation hypothesis
+explicit, and `makinson_S5` instantiates it using the sorry-free S5
+interpolation result (`craig_interpolation_S5`). The lifting propagates
+interpolation *from* a base that already has it; it does not manufacture it.
+
+### S4.3 lacks Craig interpolation (machine-checked negative result)
+
+The lifting **cannot** be seeded at S4.3, because S4.3 does not have the Craig
+interpolation property. S4.3 is a modal counterpart of Dummett's logic LC, and
+interpolation provably fails for that family (Maksimova 1982); this is an
+instance of Maksimova's classification of the extensions of S4, sharpened for
+the linear-frame family by Kurucz–Wolter–Zakharyaschev (2024), with
+bounded-depth logics such as S5 the only exceptions.
+
+We formalize this as a machine-checked theorem `s43_no_interpolation`
+(`Metatheory/S43NoInterpolation.lean`). Using Maksimova's explicit witness
+(Theorem 1 of the 1982 paper), it exhibits an S4.3-valid implication with no
+interpolant over the shared vocabulary. Validity follows the semantic argument
+over reflexive–transitive–weakly-connected frames; non-interpolation is
+witnessed by a finite S4.3 countermodel together with a bisimulation on the
+shared vocabulary. The proof is `sorry`-free and depends only on the three
+standard axioms.
+
+The S4.3 file also records why the naive product-model method (which succeeds
+for K and S5) fails here: the product of two weakly connected pre-orders need
+not be weakly connected (squaring the chain 0 ≤ 1 ≤ 2 makes (1,2) and (2,1)
+incomparable yet both reachable from (0,0), validating S4 but refuting the .3
+axiom). Repairing this would require a superamalgamation of weakly connected
+pre-orders, which by Maksimova's theorem does not exist.
+
+The supporting S4.3 metatheory is also formalized: the .3 axiom and frame
+correspondence, that S5 extends S4.3 (the 5 axiom implies .3), the canonical
+frame properties (reflexivity, transitivity, weak connectedness), and
+completeness of S4.3 for R-T-WC frames (`completeness_S43`).
 
 The proof architecture includes:
 - **V-bisimulation theory**: a bisimulation notion parameterized by variable set V
@@ -218,13 +241,13 @@ Lean 3, and Lean 4.  The table below summarizes coverage of the closest
 prior work; one-paragraph deltas follow.  The headline distinction of the
 present development is **uniform soundness, completeness, finite model
 property, and decidability for all 16 normal modal logics in the modal cube**,
-together with **Craig interpolation for K and S5** and **Makinson's
-theorem reduced to a single localized amalgamation gap** for S4.3 — all in
-Lean 4 / Mathlib.
+together with **Craig interpolation for K and S5**, **Makinson's lifting
+theorem** (instantiated at S5), and a **machine-checked proof that S4.3 lacks
+Craig interpolation** — all in Lean 4 / Mathlib.
 
 | Project | Prover | Logics covered | Completeness | FMP | Decidability | CIP |
 |---|---|---|---|---|---|---|
-| **This project** | Lean 4 / Mathlib | All 16 cube logics + S4.3 | ✓ (16) | ✓ (16) | ✓ (16) | ✓ K, S5; S4.3 modulo amalgamation |
+| **This project** | Lean 4 / Mathlib | All 16 cube logics + S4.3 | ✓ (16) | ✓ (16) | ✓ (16) | ✓ K, S5; S4.3 *lacks* CIP (proved) |
 | Bentzen (CLAR 2021) | Lean 3 | K, T, S4, B, S5 | ✓ | ✗ | ✗ | ✗ |
 | From, AFP 2018 / JLC 2025 | Isabelle/HOL | K to S5 (epistemic; abstract canonical model) | ✓ | ✗ | ✗ | ✗ |
 | From (CPP 2025) | Isabelle/HOL | Synthetic-completeness framework | ✓ (framework) | ✗ | ✗ | ✗ |
@@ -311,8 +334,10 @@ Lean 4 / Mathlib.
 - Obendrauf, Sven, Rineke Verbrugge, Helle Hvid Hansen, and Bryan Renne. *Lean Formalization of Completeness Proof for Coalition Logic with Common Knowledge.*  ITP 2024, LIPIcs vol. 309, paper 28.
 
 ### Background for our specific results
-- Makinson, David. *Some embedding theorems for modal logic.*  Notre Dame Journal of Formal Logic, 1971.
-- Maksimova, Larisa. *Interpolation theorems in modal logic and amalgamable varieties of topological Boolean algebras.*  Algebra and Logic, 1979.
+- Makinson, David. *Some embedding theorems for modal logic.*  Notre Dame Journal of Formal Logic, 12:252–254, 1971.
+- Maksimova, Larisa. *Interpolation theorems in modal logic and amalgamable varieties of topological Boolean algebras.*  Algebra and Logic, 18, 1979.
+- Maksimova, Larisa. *Failure of the interpolation property in modal counterparts of Dummett's logic.*  Algebra and Logic, 21(6):690–694, 1982.  *(Primary source for the S4.3 non-interpolation result.)*
+- Kurucz, Agi, Frank Wolter, and Michael Zakharyaschev. *A non-uniform view of Craig interpolation in modal logics with linear frames.*  Journal of Symbolic Logic, 2024; arXiv:2312.05929.
 
 ## License
 
