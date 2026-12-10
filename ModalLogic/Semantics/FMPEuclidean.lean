@@ -42,6 +42,7 @@ R(b', c'), giving [b] R_s [c]. So Euclidean is preserved.
 - `fmp_KD5`: FMP for KD5 (serial + Euclidean frames)
 - `decidable_k5Valid`: `DecidablePred k5Valid`
 - `decidable_kd5Valid`: `DecidablePred kd5Valid`
+  (both instances are computable and live in `DecideCube.lean`)
 
 ## References
 
@@ -355,38 +356,6 @@ theorem serialEuclidSatisfiable_implies_bounded (φ : Form) :
       hfilt_forces⟩
 
 /-!
-## § 10. Decidability of Bounded Satisfiability
--/
-
-noncomputable instance decidable_finNEuclidSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNEuclidSatisfiable φ n) := by
-  unfold finNEuclidSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSerialEuclidSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSerialEuclidSatisfiable φ n) := by
-  unfold finNSerialEuclidSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_boundedEuclidSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedEuclidSatisfiable φ N) := by
-  unfold boundedEuclidSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNEuclidSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNEuclidSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSerialEuclidSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSerialEuclidSatisfiable φ N) := by
-  unfold boundedSerialEuclidSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSerialEuclidSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSerialEuclidSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-/-!
 ## § 11. Main Equivalences: Validity ↔ No Bounded Countermodel
 -/
 
@@ -411,15 +380,5 @@ theorem kd5Valid_iff_no_bounded_countermodel (φ : Form) :
     exact h this
   · intro h hsat
     exact h (serialEuclidSatisfiable_implies_bounded (∼φ) hsat)
-
-/-!
-## § 12. Decidability
--/
-
-noncomputable instance decidable_k5Valid : DecidablePred k5Valid := by
-  intro φ; rw [k5Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kd5Valid : DecidablePred kd5Valid := by
-  intro φ; rw [kd5Valid_iff_no_bounded_countermodel]; exact inferInstance
 
 end Modal

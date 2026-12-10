@@ -26,7 +26,7 @@ completeness proofs of normal modal logics.
 ## Main Results
 
 * `sem_consK`, `sem_consT`, `sem_consS4`, `sem_consS5`, … — Semantic consistency
-  of all 16 cube logics, witnessed by the one-element frame
+  of all 16 cube axiom systems, witnessed by the one-element frame
 * `nprfalse` — Semantic consistency implies syntactic consistency
 * `fin_conj_append` — Conjunction distributes over list append
 * `fin_conj_boxn` — Box distributes over n-ary conjunction
@@ -68,7 +68,7 @@ def sem_cons (AX : Ctx) : Prop := ¬ (globalSemCsq.{v} AX Form.bot)
 Every axiom schema in the modal cube (T, B, 4, D, 5) is valid in the
 one-element frame with the total accessibility relation.  This frame
 lives at any universe level, providing universe-polymorphic `sem_cons`
-proofs for all 16 cube logics.
+proofs for all 16 cube axiom systems.
 -/
 
 /-- The one-element frame at universe `u` with total relation. -/

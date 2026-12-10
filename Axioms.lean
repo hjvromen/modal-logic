@@ -21,6 +21,11 @@ import ModalLogic.Cube
 import ModalLogic.Metatheory.Interpolation
 import ModalLogic.Metatheory.InterpolationS5
 import ModalLogic.Metatheory.DisjunctionProperty
+import Collapse
+import ModalLogic.Metatheory.Separation
+import ModalLogic.Metatheory.BethS5
+import ModalLogic.Metatheory.InterpolationCube
+import ModalLogic.Semantics.DecideCube
 
 /-!
 # Axiom Audit
@@ -246,7 +251,7 @@ section InterpolationS5
 
 end InterpolationS5
 
-section Makinson
+section S43  -- (file `Makinson.lean`; the lifting theorem was removed 27 Nov 2026)
 
 #print axioms DotThreeAxioms
 #print axioms S43Axioms
@@ -259,10 +264,54 @@ section Makinson
 #print axioms S43Axioms_valid_in_rtc_frame
 #print axioms completeness_S43
 #print axioms AX_theorem_iff_S43_theorem
-#print axioms makinson
-#print axioms makinson_S5
 
-end Makinson
+end S43
+
+section Collapse
+
+-- KB4 and KB5 are one logic: 16 axiom systems, 15 distinct logics.
+#print axioms Modal.B5_proves_4
+#print axioms Modal.B4_proves_5
+#print axioms Modal.KB4_iff_KB5
+
+end Collapse
+
+section AuditCompletion
+
+-- Added 29 Nov 2026: headline results that the audit did not yet print.
+#print axioms completeness_KD4
+#print axioms completeness_KDB
+#print axioms completeness_KD5
+#print axioms completeness_K45
+#print axioms completeness_KD45
+#print axioms completeness_KB5
+#print axioms craig_interpolation
+#print axioms beth_definability
+#print axioms beth_definability_S5
+
+end AuditCompletion
+
+section Separation
+
+-- The fifteen logics are pairwise distinct (finite countermodels).
+#print axioms CubeSeparation.cube_distinct
+#print axioms CubeSeparation.cube_theories_ne
+
+end Separation
+
+section InterpolationCube
+
+-- Added 10 Dec 2026: Craig interpolation, Beth definability and completeness
+-- for all fifteen cube logics, uniformly in the logic.
+#print axioms CubeInterpolation.craig_interpolation_of_frames
+#print axioms CubeInterpolation.completeness_of_canonical
+#print axioms CubeInterpolation.beth_of_frames
+#print axioms CubeInterpolation.completeness_cube
+#print axioms CubeInterpolation.craig_interpolation_cube
+#print axioms CubeInterpolation.semantic_craig_interpolation_cube
+#print axioms CubeInterpolation.beth_definability_cube
+
+end InterpolationCube
 
 section S43NoInterpolation
 
@@ -271,3 +320,16 @@ section S43NoInterpolation
 #print axioms S43NoInterpolation.s43_no_interpolation
 
 end S43NoInterpolation
+
+section DecideCube
+
+-- Added 10 Dec 2026: computable, verified decision procedures for all sixteen
+-- axiom systems (fifteen logics).
+#print axioms Modal.checkValidWith_correct
+#print axioms Modal.checkK_correct
+#print axioms Modal.checkK5_correct
+#print axioms Modal.checkKD45_correct
+#print axioms Modal.checkS5_correct
+#print axioms Modal.decidable_k5Valid
+
+end DecideCube

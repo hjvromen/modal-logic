@@ -42,7 +42,7 @@ the filtration result is also symmetric + Euclidean.
 - `fmp_K4`, `fmp_S4`, `fmp_KD4`, `fmp_KTB`, `fmp_KDB`, `fmp_KB4`, `fmp_KB5`
 - `decidable_k4Valid`, `decidable_s4Valid`, `decidable_kd4Valid`,
   `decidable_ktbValid`, `decidable_kdbValid`, `decidable_kb4Valid`,
-  `decidable_kb5Valid`
+  `decidable_kb5Valid` (computable; in `DecideCube.lean`)
 
 ## References
 
@@ -735,108 +735,6 @@ theorem symmEuclidSatisfiable_implies_bounded (φ : Form) :
       hforces⟩
 
 /-!
-## § 15. Decidability of Bounded Satisfiability
--/
-
-noncomputable instance decidable_finNTransSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNTransSatisfiable φ n) := by
-  unfold finNTransSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNRefTransSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNRefTransSatisfiable φ n) := by
-  unfold finNRefTransSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSerialTransSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSerialTransSatisfiable φ n) := by
-  unfold finNSerialTransSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNRefSymmSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNRefSymmSatisfiable φ n) := by
-  unfold finNRefSymmSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSerialSymmSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSerialSymmSatisfiable φ n) := by
-  unfold finNSerialSymmSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSymmTransSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSymmTransSatisfiable φ n) := by
-  unfold finNSymmTransSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSymmEuclidSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSymmEuclidSatisfiable φ n) := by
-  unfold finNSymmEuclidSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_boundedTransSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedTransSatisfiable φ N) := by
-  unfold boundedTransSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNTransSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNTransSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedRefTransSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedRefTransSatisfiable φ N) := by
-  unfold boundedRefTransSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNRefTransSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNRefTransSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSerialTransSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSerialTransSatisfiable φ N) := by
-  unfold boundedSerialTransSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSerialTransSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSerialTransSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedRefSymmSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedRefSymmSatisfiable φ N) := by
-  unfold boundedRefSymmSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNRefSymmSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNRefSymmSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSerialSymmSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSerialSymmSatisfiable φ N) := by
-  unfold boundedSerialSymmSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSerialSymmSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSerialSymmSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSymmTransSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSymmTransSatisfiable φ N) := by
-  unfold boundedSymmTransSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSymmTransSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSymmTransSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSymmEuclidSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSymmEuclidSatisfiable φ N) := by
-  unfold boundedSymmEuclidSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSymmEuclidSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSymmEuclidSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-/-!
 ## § 16. Main Equivalences: Validity ↔ No Bounded Countermodel
 -/
 
@@ -916,30 +814,5 @@ theorem kb5Valid_iff_no_bounded_countermodel (φ : Form) :
     exact h this
   · intro h hsat
     exact h (symmEuclidSatisfiable_implies_bounded (∼φ) hsat)
-
-/-!
-## § 17. Decidability
--/
-
-noncomputable instance decidable_k4Valid : DecidablePred k4Valid := by
-  intro φ; rw [k4Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_s4Valid : DecidablePred s4Valid := by
-  intro φ; rw [s4Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kd4Valid : DecidablePred kd4Valid := by
-  intro φ; rw [kd4Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_ktbValid : DecidablePred ktbValid := by
-  intro φ; rw [ktbValid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kdbValid : DecidablePred kdbValid := by
-  intro φ; rw [kdbValid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kb4Valid : DecidablePred kb4Valid := by
-  intro φ; rw [kb4Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kb5Valid : DecidablePred kb5Valid := by
-  intro φ; rw [kb5Valid_iff_no_bounded_countermodel]; exact inferInstance
 
 end Modal

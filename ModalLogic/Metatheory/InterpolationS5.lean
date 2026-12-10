@@ -121,7 +121,7 @@ theorem canonical_V_zig_AX (AX : Ctx) (V : Finset ℕ)
       have h_neg_vars : vars (∼χ) ⊆ V := by
         -- Since the variables of the negation of χ are the same as the variables of χ, and χ's variables are a subset of V, the negation's variables must also be a subset of V.
         have h_vars_neg : vars (¬ₘχ) = vars χ := by
-          exact?;
+          exact vars_neg χ
         exact h_vars_neg.symm ▸ hχ;
       have h_neg_mem : World.mem (∼χ) ⟨w₂', hw₂'.1⟩ :=
         hw₂'.2 ( Or.inr ⟨ h_neg_vars, h_neg ⟩ );

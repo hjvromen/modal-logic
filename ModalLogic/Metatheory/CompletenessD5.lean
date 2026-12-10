@@ -10,8 +10,8 @@ Authors: Huub Vromen
 # Completeness Theorems for KDB, KD4, KD5, K45, KB5, and KD45
 
 This file proves the completeness theorems for the six remaining modal logics
-that complete the full enumeration of 16 distinct normal modal logics from
-{T, B, 4, D, 5}.
+that complete the full enumeration of the 16 axiom systems from
+{T, B, 4, D, 5}, which define 15 distinct logics (KB4 = KB5, see `Collapse.lean`).
 
 Each proof follows the standard canonical model approach:
 1. Assume φ is not provable

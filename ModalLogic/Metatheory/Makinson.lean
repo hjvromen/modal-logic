@@ -3,11 +3,17 @@ Copyright (c) 2026 Huub Vromen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Huub Vromen
 
-# Makinson's Lifting Theorem, instantiated at S5; the S4.3 interpolation boundary
+# S4.3: axioms, completeness, and the interpolation boundary
 
-This file formalizes **Makinson's lifting theorem** for Craig interpolation and
-instantiates it at S5. It also documents — as a negative result, not a gap —
-why the same method cannot be seeded at S4.3.
+This file defines S4.3, proves its completeness for reflexive, transitive,
+weakly connected frames, and shows that S5 extends it. It is the base for
+`S43NoInterpolation.lean`, which proves that S4.3 lacks Craig interpolation.
+
+(The file name is historical. Earlier versions contained a "Makinson lifting"
+theorem; it was removed on 27 Nov 2026 because its hypotheses made the base and
+the extension prove the same theorems, so it had no content, and because the
+cited Makinson (1971) paper is the Triv/Ver embedding theorem, not a result on
+interpolation.)
 
 ## S4.3
 
@@ -22,30 +28,7 @@ This axiom corresponds to the **weak connectedness** frame condition:
 S4.3 is sound and complete with respect to reflexive, transitive, and
 weakly connected frames (connected pre-orders).
 
-## Makinson's lifting theorem
-
-**Theorem** (Makinson, 1971): Let `L` be a normal modal logic with the Craig
-interpolation property, sound and complete on a frame class `𝓕`. Then every
-consistent normal extension `L'` of `L` whose axioms are valid on `𝓕` also has
-the Craig interpolation property.
-
-This propagates interpolation *upward* from a base that already has it. It does
-**not** manufacture interpolation for the base: `L` must possess CIP as a
-hypothesis before anything can be lifted. The general lifting is `makinson`
-below, stated with the base-CIP hypothesis explicit.
-
-## Instantiation at S5
-
-We instantiate the lifting with `L = S5`. S5 has Craig interpolation
-(`InterpolationS5.lean`, sorry-free) and is sound and complete on universal
-(equivalence-relation) frames, so every consistent normal extension of S5 valid
-on that class inherits CIP. This yields `makinson_S5`.
-
-## Why the method does NOT apply to S4.3
-
-It is tempting to instantiate the lifting at `L = S4.3` (the logic of
-reflexive, transitive, weakly connected frames). This is **impossible**, and
-not for want of a construction: the seed hypothesis is false.
+## Why the product method does NOT reach S4.3
 
 **S4.3 lacks the Craig interpolation property.** S4.3 is a modal counterpart of
 Dummett's logic LC (the intermediate logic of linear Heyting algebras), and
@@ -68,7 +51,8 @@ weakly connected pre-orders; Maksimova's theorem entails none exists in general,
 since its existence would contradict the failure of interpolation.
 
 Accordingly, this file states **no** interpolation theorem for S4.3 and is free
-of `sorry`. The earlier exploratory development (`craig_interpolation_S43` and
+of `sorry`; the machine-checked failure is `s43_no_interpolation` in
+`S43NoInterpolation.lean`. The earlier exploratory development (`craig_interpolation_S43` and
 its amalgamation machinery in `MakinsonAmalgam` / `MakinsonFiniteAmalgam`) has
 been removed: it attempted to prove a false statement, and its single remaining
 `sorry` was load-bearing impossibility rather than an unfinished construction.
@@ -78,12 +62,11 @@ been removed: it attempted to prove a false statement, and its single remaining
 - S4.3 extends S4 (= KT4), which is in the cube.
 - S5 (= KT5 = KTB4) extends S4.3: the 5 axiom implies the .3 axiom in the
   presence of T (proved as `S5_proves_dotThree`).
-- S5 interpolation (`InterpolationS5.lean`) is what the lifting is seeded with.
+- S5 has Craig interpolation (`InterpolationS5.lean`); S4.3, which it extends,
+  does not.
 
 ## References
 
-- Makinson, D. "Some embedding theorems for modal logic." Notre Dame Journal of
-  Formal Logic 12 (1971), 252–254.
 - Maksimova, L.L. "Interpolation theorems in modal logics and amalgamable
   varieties of topo-Boolean algebras." Algebra and Logic 18 (1979).
 - Maksimova, L.L. "Failure of the interpolation property in modal counterparts
@@ -371,22 +354,21 @@ does not exist in general (its existence would contradict the failure of CIP).
 An earlier development here attempted to prove `craig_interpolation_S43` and its
 supporting amalgamation lemmas (`MakinsonAmalgam`, `MakinsonFiniteAmalgam`).
 That target is false; the development and its single load-bearing `sorry` have
-been removed. A machine-checked witness to the failure (a valid `φ ⊃ ψ` with no
+been removed. The machine-checked witness to the failure (a valid `φ ⊃ ψ` with no
 shared-vocabulary interpolant, via a bisimulation between two finite S4.3
-models) is left as future work.
+models) is `s43_no_interpolation` in `S43NoInterpolation.lean`.
 -/
 
 /-!
-## § 9. Makinson's lifting theorem
+## § 9. Extensions of S4.3 valid on its frame class
 -/
 
 /--
-**Key reduction**: Any normal extension AX ⊇ S4.3 whose axioms are valid in
-R-T-WC frames proves exactly the same theorems as S4.3.
+Any normal extension AX ⊇ S4.3 whose axioms are valid in R-T-WC frames proves no
+more than S4.3.
 
-Proof: S4.3 ⊆ AX (by hypothesis), so S4.3-theorems ⊆ AX-theorems (by weakening).
-Conversely, AX-theorems are valid in R-T-WC frames (by soundness + hAxValid),
-hence S4.3-provable (by `completeness_S43`).
+Proof: AX-theorems are valid in R-T-WC frames (by soundness + hAxValid), hence
+S4.3-provable (by `completeness_S43`).
 -/
 theorem AX_theorem_iff_S43_theorem (AX : Ctx)
     (hAxValid : ∀ (F : Frame.{0}) (v : ℕ → F.states → Prop),
@@ -400,46 +382,5 @@ theorem AX_theorem_iff_S43_theorem (AX : Ctx)
   apply completeness_S43
   intro F v hrefl htrans hconn w
   exact soundness AX χ h_AX F v (fun ax x hax => hAxValid F v hrefl htrans hconn ax hax x) w
-
-/--
-**Makinson's lifting theorem.** Let `B` be a base logic with the Craig
-interpolation property (`hBaseCIP`), and let `AX ⊇ B` be an extension that
-proves no more than `B` over implications relevant here — captured by the
-reduction hypothesis `hReduce`, which says any `AX`-provable formula is already
-`B`-provable. Then `AX` has the Craig interpolation property.
-
-This is the faithful statement of the lifting: interpolation propagates from a
-base that *already has it*. The base-CIP hypothesis `hBaseCIP` is essential and
-cannot be discharged at S4.3, which lacks CIP (see § 8). It is discharged at S5
-in `makinson_S5` below, using S5's own interpolation directly.
-
-`hReduce` holds, for instance, whenever `B` is complete on a frame class `𝓕` and
-every `AX`-axiom is valid on `𝓕` (cf. `AX_theorem_iff_S43_theorem` for the
-S4.3 frame class); we leave it as a hypothesis so the lifting is stated
-independently of any particular base. -/
-theorem makinson (B AX : Ctx) (φ ψ : Form)
-    (hext : B ⊆ AX)
-    (hReduce : ∀ χ : Form, AX ⊢K χ → B ⊢K χ)
-    (hBaseCIP : ∀ φ' ψ' : Form, B ⊢K (φ' ⊃ ψ') →
-      ∃ θ : Form, (B ⊢K (φ' ⊃ θ)) ∧ (B ⊢K (θ ⊃ ψ')) ∧
-        vars θ ⊆ vars φ' ∩ vars ψ')
-    (h : AX ⊢K (φ ⊃ ψ)) :
-    ∃ θ : Form, (AX ⊢K (φ ⊃ θ)) ∧ (AX ⊢K (θ ⊃ ψ)) ∧
-      vars θ ⊆ vars φ ∩ vars ψ := by
-  -- Reduce the AX-implication to the base, interpolate there, lift back.
-  have h_B : B ⊢K (φ ⊃ ψ) := hReduce (φ ⊃ ψ) h
-  obtain ⟨θ, h1, h2, hvars⟩ := hBaseCIP φ ψ h_B
-  exact ⟨θ, weakening (fun _ ha => hext ha) h1,
-            weakening (fun _ ha => hext ha) h2, hvars⟩
-
-/--
-**Makinson's theorem for S5**: S5 interpolation as a special case.
-
-S5 *does* have Craig interpolation (`craig_interpolation_S5`), so the lifting is
-legitimately seeded here. (This does not route through S4.3.) -/
-theorem makinson_S5 (φ ψ : Form) (h : S5Axioms ⊢K (φ ⊃ ψ)) :
-    ∃ θ : Form, (S5Axioms ⊢K (φ ⊃ θ)) ∧ (S5Axioms ⊢K (θ ⊃ ψ)) ∧
-      vars θ ⊆ vars φ ∩ vars ψ :=
-  craig_interpolation_S5 φ ψ h
 
 end

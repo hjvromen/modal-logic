@@ -29,7 +29,7 @@ Combining these steps, K-validity reduces to a finite search problem.
 - `bForces`: Computable Boolean forcing for finite models
 - `bForces_iff_forces`: Correctness of Boolean forcing
 - `kValid_iff_no_bounded_countermodel`: K-validity ↔ no small countermodel
-- `decidable_kValid`: `DecidablePred kValid`
+- `decidable_kValid`: `DecidablePred kValid` (computable; in `DecideCube.lean`)
 
 ## References
 
@@ -325,79 +325,12 @@ theorem finNSatisfiable_restrict_vars (φ : Form) (n : Nat) :
             · unfold finNSatisfiable; aesop;
 
 /-!
-## § 8. Decidability of Fin n Satisfiability
--/
-
-/--
-`finNSatisfiable φ n` is decidable for each fixed n.
-
-This follows from `finNSatisfiable_restrict_vars`, which reduces the problem to
-an existential quantification over finite types:
-- `Fin n → Fin n → Prop` is `Fintype` (since `Prop` is `Fintype`)
-- `(vars φ) → Fin n → Prop` is `Fintype` (since `vars φ` is a `Finset`)
-- `Fin n` is `Fintype`
-- The body (`forces ...`) is decidable classically
--/
-noncomputable instance decidable_finNSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSatisfiable φ n) := by
-  rw [finNSatisfiable_restrict_vars]
-  letI : ∀ (rel : Fin n → Fin n → Prop) (v : (vars φ) → Fin n → Prop) (w : Fin n),
-      Decidable (forces ⟨Fin n, rel⟩
-        (fun k w' => if h : k ∈ vars φ then v ⟨k, h⟩ w' else False) w φ) :=
-    fun _ _ _ => Classical.dec _
-  exact inferInstance
-
-/--
-`boundedSatisfiable φ N` is decidable for each fixed N.
-
-This uses the equivalence `∃ n ≤ N, P n ↔ ∃ k : Fin (N+1), P k.val`
-to reduce to an existential over a finite type.
--/
-noncomputable instance decidable_boundedSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSatisfiable φ N) := by
-  unfold boundedSatisfiable
-  have : (∃ n, n ≤ N ∧ finNSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSatisfiable φ k.val := by
-    constructor
-    · rintro ⟨n, hn, hsat⟩
-      exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩
-      exact ⟨n, by omega, hsat⟩
-  rw [this]
-  exact inferInstance
-
-/-!
-## § 9. Decidability of K-Validity
+## § 9. Validity and bounded countermodels
 -/
 
 /-- **Main equivalence**: K-validity ↔ no countermodel with ≤ 2^|Sub(∼φ)| worlds. -/
 theorem kValid_iff_no_bounded_countermodel (φ : Form) :
     kValid φ ↔ ¬ boundedSatisfiable (∼φ) (2 ^ (subformulas (∼φ)).length) := by
       rw [ kValid_iff_not_satisfiable_neg, satisfiable_iff_bounded ]
-
-/--
-**Decidability of K**: The set of K-valid formulas is decidable.
-
-Given any modal formula φ, we can determine whether φ is valid in all Kripke frames.
-The decision procedure works as follows:
-1. Compute ∼φ (the negation of φ)
-2. Compute the bound N = 2^|Sub(∼φ)|
-3. For each model size n ≤ N, enumerate all frames and valuations on Fin n
-4. Check whether ∼φ is satisfied in any of these models
-5. φ is valid iff no countermodel is found
-
-By `kValid_iff_no_bounded_countermodel`, this procedure is correct.
-By `finNSatisfiable_restrict_vars`, each check only involves finitely many
-valuations (restricted to variables in ∼φ). Since all types involved are
-finite, the search terminates.
-
-The `noncomputable` marker is due to the use of `Classical.choice` in the
-finite model property proof (Lindenbaum's lemma). The decision procedure
-itself is conceptually computable.
--/
-noncomputable instance decidable_kValid : DecidablePred kValid := by
-  intro φ
-  rw [kValid_iff_no_bounded_countermodel]
-  exact inferInstance
 
 end Modal

@@ -34,18 +34,14 @@ This file imports all metatheory-related components of the modal logic formaliza
   of the disjunction property, the law of excluded middle as a counterexample, and
   semantic proofs that neither `p` nor `¬p` is a K-theorem.
 
-- **Makinson** (`ModalLogic.Metatheory.Makinson`): Makinson's lifting theorem
-  for Craig interpolation, instantiated at S5. Defines S4.3 = S4 + the .3 axiom
-  (□(□φ → ψ) ∨ □(□ψ → φ)), proves semantic consistency, canonical frame
-  properties (reflexive, transitive, weakly connected), completeness of S4.3
-  for R-T-WC frames, that S5 extends S4.3, and frame correspondence. The lifting
-  theorem (`makinson`) takes Craig interpolation for a base logic complete on a
-  frame class as a hypothesis and transfers it to consistent extensions valid on
-  that class; `makinson_S5` instantiates it using the sorry-free S5 result.
-  Note: S4.3 itself does NOT have Craig interpolation (Maksimova 1982, on the
-  modal counterparts of Dummett's logic; Kurucz–Wolter–Zakharyaschev 2024 for
-  the K4.3 family), so the lifting cannot be seeded there. The file documents
-  this boundary; it states no interpolation theorem for S4.3.
+- **Makinson** (`ModalLogic.Metatheory.Makinson`; the name is historical): S4.3.
+  Defines S4.3 = S4 + the .3 axiom (□(□φ → ψ) ∨ □(□ψ → φ)), proves semantic
+  consistency, canonical frame properties (reflexive, transitive, weakly
+  connected), completeness of S4.3 for R-T-WC frames, and that S5 extends S4.3.
+  S4.3 does NOT have Craig interpolation (Maksimova 1982, on the modal
+  counterparts of Dummett's logic; Kurucz–Wolter–Zakharyaschev 2024 for the K4.3
+  family); the file documents why the product method stops there and states no
+  interpolation theorem for S4.3.
 
 - **S43NoInterpolation** (`ModalLogic.Metatheory.S43NoInterpolation`): the
   machine-checked negative result `s43_no_interpolation` — S4.3 lacks Craig
@@ -66,7 +62,8 @@ import ModalLogic.Metatheory.CompletenessOverview
 # Metatheory of Modal Logic
 
 This module provides the metatheoretic results for modal logic, primarily
-soundness and completeness theorems for all 16 normal modal logics.
+soundness and completeness theorems for the 16 axiom systems of the modal cube,
+which define 15 distinct logics (KB4 and KB5 coincide; see `Collapse.lean`).
 
 ## Canonical Model Method
 
@@ -81,7 +78,7 @@ Completeness is established via the **canonical model method**:
 
 ## Coverage
 
-Completeness is proven for all 16 distinct normal modal logics:
+Completeness is proven for all 16 axiom systems (15 distinct logics):
 
 | Logic | Axioms | Frame Class | File |
 |-------|--------|-------------|------|
@@ -121,22 +118,16 @@ interpolation proof by:
 3. Showing S5 axioms are valid in equivalence frames for the soundness step
 All results are sorry-free.
 
-## Makinson lifting and the S4.3 boundary
+## The S4.3 boundary
 
-Makinson's lifting theorem is formalized in `ModalLogic.Metatheory.Makinson`.
-Given Craig interpolation for a base logic complete on a frame class, every
-consistent extension valid on that class inherits it; `makinson_S5` instantiates
-this with the sorry-free S5 result.
-
-The lifting cannot be seeded at S4.3, because S4.3 does NOT have Craig
-interpolation. S4.3 is a modal counterpart of Dummett's logic LC, and
+S4.3 is defined, and proved complete, in `ModalLogic.Metatheory.Makinson`.
+S4.3 does NOT have Craig interpolation. S4.3 is a modal counterpart of Dummett's logic LC, and
 interpolation provably fails for that family (Maksimova 1982); the failure
 extends to all normal logics over linear/weakly-connected transitive frames
 (Kurucz–Wolter–Zakharyaschev 2024), with bounded-depth logics such as S5 the
 only exceptions. The naive product-model method also fails here, because the
-product of two weakly connected pre-orders need not be weakly connected. The
-Makinson file therefore states no interpolation theorem for S4.3 and is
-sorry-free.
+product of two weakly connected pre-orders need not be weakly connected. That file
+therefore states no interpolation theorem for S4.3 and is sorry-free.
 
 We additionally prove the negative result directly: `S43NoInterpolation`
 (`ModalLogic.Metatheory.S43NoInterpolation`) contains `s43_no_interpolation`,

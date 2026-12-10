@@ -3,11 +3,12 @@ Copyright (c) 2026 Huub Vromen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Huub Vromen
 
-# The Modal Logic Cube — Full Enumeration of 16 Normal Modal Logics
+# The Modal Logic Cube — Full Enumeration of 15 Normal Modal Logics
 
-This file presents a comprehensive enumeration and organization of **all 16 distinct
+This file presents a comprehensive enumeration and organization of **all 15 distinct
 normal modal logics** that can be formed by combining the five fundamental axiom
-schemas T, B, 4, D, and 5.
+schemas T, B, 4, D, and 5. They are represented by 16 axiom systems: KB4 and KB5
+are two axiomatizations of one logic (`KB4_iff_KB5` in `Collapse.lean`).
 
 ## Core Axiom Schemas
 
@@ -35,7 +36,7 @@ The traditional "modal logic cube" is built from T, B, and 4:
 
 Each vertex is a logic; edges go upward to indicate extension (adding axioms).
 All 8 logics have proven **soundness** and **completeness** with respect to
-their corresponding frame classes. In fact, all **16 distinct** logics now have
+their corresponding frame classes. In fact, all **15 distinct** logics (16 axiom systems) now have
 proven soundness and completeness.
 
 ## Beyond the Cube: The Full Picture with D and 5
@@ -54,6 +55,9 @@ However, many collapse to the same logic due to key interdependencies:
 3. **Symmetric + Euclidean → Transitive**: From R(x,y), symmetry gives R(y,x);
    then R(y,x) ∧ R(y,z) with Euclidean gives R(x,z). So KB5 = KB45.
 
+3b. **Symmetric + Transitive → Euclidean**: From R(x,y) and R(x,z), symmetry gives
+   R(y,x), then transitivity gives R(y,z). So KB4 = KB45 = KB5.
+
 4. **Serial + Symmetric + Transitive → Reflexive**: From seriality, ∃y. R(x,y);
    symmetry gives R(y,x); then R(x,y) ∧ R(y,x) with transitivity gives R(x,x).
    So KDB4 = KTB4 = S5.
@@ -62,9 +66,10 @@ However, many collapse to the same logic due to key interdependencies:
    Transitive (rule 3), then Serial + Symmetric + Transitive → Reflexive (rule 4).
    So KDB5 = S5.
 
-### The 16 Distinct Logics
+### The 15 Distinct Logics
 
-After applying all collapse rules, exactly **16 distinct logics** remain:
+After applying all collapse rules, exactly **15 distinct logics** remain.
+(The diagram below predates the KB4 = KB5 identification and shows them as two nodes.)
 
 ```
                        S5 = KTB4 = KT5 = KDB4 = KDB5
@@ -91,7 +96,7 @@ After applying all collapse rules, exactly **16 distinct logics** remain:
 | KD       | D       | Serial                          | ✓         | ✓            |
 | KTB      | T+B     | Refl+Symm                       | ✓         | ✓            |
 | KT4=S4   | T+4     | Refl+Trans                      | ✓         | ✓            |
-| KB4      | B+4     | Symm+Trans                      | ✓         | ✓            |
+| KB4(=KB5)| B+4     | Symm+Trans                      | ✓         | ✓            |
 | KDB      | D+B     | Serial+Symm                     | ✓         | ✓            |
 | KD4      | D+4     | Serial+Trans                    | ✓         | ✓            |
 | KD5      | D+5     | Serial+Euclid                   | ✓         | ✓            |
@@ -409,7 +414,7 @@ theorem K_provable_in_any {AX : Ctx} {φ : Form} :
 /-!
 ## § 5. The Full Cube: Soundness and Completeness Summary
 
-All 16 distinct logics have verified soundness and completeness.
+All 16 axiom systems (15 distinct logics) have verified soundness and completeness.
 We collect the statements here for reference.
 -/
 
@@ -811,7 +816,7 @@ In contrast, S5 (with reflexivity/T) models knowledge: agents only know truths.
 theorem S5_eq_T_union_5 : S5Axioms = TAxioms ∪ K5Axioms := rfl
 
 /-!
-## § 12. Counting the 16 Logics: Why Not More?
+## § 12. Counting the 15 Logics: Why Not More?
 
 With 5 axiom schemas {T, B, 4, D, 5}, there are 2^5 = 32 possible subsets.
 Here is the complete accounting of which subsets collapse.
@@ -826,8 +831,9 @@ Here is the complete accounting of which subsets collapse.
 **T + 5 forces equivalence** (collapses to S5):
 - {T, 5} = S5, {T, B, 5} = S5, {T, 4, 5} = S5, {T, B, 4, 5} = S5
 
-**B + 5 forces transitivity** (1 redundancy):
+**B + 5 forces transitivity, B + 4 forces Euclidean** (2 redundancies):
 - {B, 4, 5} = KB5 (since B + 5 already implies 4)
+- {B, 4} = KB5 (since B + 4 already implies 5; `KB4_iff_KB5`)
 
 **D + B + trans forces equivalence** (2 redundancies):
 - {D, B, 4} = S5 (since serial + symmetric + transitive = equivalence)
@@ -836,7 +842,9 @@ Here is the complete accounting of which subsets collapse.
 
 ### Final tally
 
-32 total subsets − 16 redundancies = **16 distinct logics**.
+**15 distinct logics.** (The subset-by-subset tally above was written for a count
+of 16 and is not exhaustive; the authoritative count is the list of 15 logics:
+K, KT, KB, K4, K5, KD, KTB, S4, KB4 = KB5, KDB, KD4, KD5, K45, KD45, S5.)
 -/
 
 end Modal

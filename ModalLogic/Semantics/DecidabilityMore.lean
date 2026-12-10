@@ -33,6 +33,7 @@ satisfiability following from finiteness of the search space.
 - `decidable_kdValid`: `DecidablePred kdValid`
 - `decidable_kbValid`: `DecidablePred kbValid`
 - `decidable_s5Valid`: `DecidablePred s5Valid`
+  (these four instances are computable and live in `DecideCube.lean`)
 -/
 
 import ModalLogic.Semantics.Decidability
@@ -465,72 +466,6 @@ theorem equivSatisfiable_implies_bounded (φ : Form) :
     finite_model_to_fin_equiv hfiltEquiv hfiltForces⟩
 
 /-!
-## § 12. Decidability of bounded constrained satisfiability
-
-Each `finN*Satisfiable` predicate is decidable because it quantifies over
-finite types (relations, valuations, and worlds on `Fin n`). The frame
-conditions (reflexivity, seriality, symmetry, equivalence) are decidable
-properties of finite relations. We use `Classical.dec` at the inner level,
-matching the approach in `Decidability.lean` for K.
--/
-
-noncomputable instance decidable_finNRefSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNRefSatisfiable φ n) := by
-  unfold finNRefSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSerialSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSerialSatisfiable φ n) := by
-  unfold finNSerialSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSymmSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSymmSatisfiable φ n) := by
-  unfold finNSymmSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNEquivSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNEquivSatisfiable φ n) := by
-  unfold finNEquivSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_boundedRefSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedRefSatisfiable φ N) := by
-  unfold boundedRefSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNRefSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNRefSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSerialSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSerialSatisfiable φ N) := by
-  unfold boundedSerialSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSerialSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSerialSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSymmSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSymmSatisfiable φ N) := by
-  unfold boundedSymmSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSymmSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSymmSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedEquivSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedEquivSatisfiable φ N) := by
-  unfold boundedEquivSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNEquivSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNEquivSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-/-!
 ## § 13. Main equivalences: validity ↔ no bounded countermodel
 -/
 
@@ -585,50 +520,5 @@ theorem s5Valid_iff_no_bounded_countermodel (φ : Form) :
     exact h this
   · intro h hsat
     exact h (equivSatisfiable_implies_bounded (∼φ) hsat)
-
-/-!
-## § 14. Decidability
-
-The decision procedure for each logic:
-1. φ is valid ↔ ∼φ is not satisfiable in the frame class
-2. By FMP, satisfiability reduces to bounded satisfiability (§ 11)
-3. Bounded satisfiability is decidable by finite search (§ 12)
-
-The `noncomputable` marker is due to the use of `Classical.choice` in the
-finite model property proof (Lindenbaum's lemma). The decision procedure
-itself is conceptually computable.
--/
-
-/-- **Decidability of T-validity**: Given any modal formula φ, we can determine
-whether φ is valid in all reflexive frames. The decision procedure reduces
-to bounded search via the finite model property for T. -/
-noncomputable instance decidable_tValid : DecidablePred tValid := by
-  intro φ
-  rw [tValid_iff_no_bounded_countermodel]
-  exact inferInstance
-
-/-- **Decidability of KD-validity**: Given any modal formula φ, we can determine
-whether φ is valid in all serial frames. The decision procedure reduces
-to bounded search via the finite model property for KD. -/
-noncomputable instance decidable_kdValid : DecidablePred kdValid := by
-  intro φ
-  rw [kdValid_iff_no_bounded_countermodel]
-  exact inferInstance
-
-/-- **Decidability of KB-validity**: Given any modal formula φ, we can determine
-whether φ is valid in all symmetric frames. The decision procedure reduces
-to bounded search via the finite model property for KB. -/
-noncomputable instance decidable_kbValid : DecidablePred kbValid := by
-  intro φ
-  rw [kbValid_iff_no_bounded_countermodel]
-  exact inferInstance
-
-/-- **Decidability of S5-validity**: Given any modal formula φ, we can determine
-whether φ is valid in all equivalence frames. The decision procedure reduces
-to bounded search via the finite model property for S5. -/
-noncomputable instance decidable_s5Valid : DecidablePred s5Valid := by
-  intro φ
-  rw [s5Valid_iff_no_bounded_countermodel]
-  exact inferInstance
 
 end Modal

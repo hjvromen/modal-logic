@@ -3,25 +3,25 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean-4.28.0-blue.svg)](https://leanprover.github.io/lean4/doc/)
 
-A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 16 normal modal logics** in the modal cube, the **finite model property**, and **decidability**.
+A comprehensive formalization of normal modal propositional logic in [Lean 4](https://lean-lang.org/) with [Mathlib](https://leanprover-community.github.io/mathlib4_docs/), featuring **soundness and completeness proofs for all 15 normal modal logics** of the modal cube (16 axiom systems; KB4 and KB5 coincide), the **finite model property**, and **decidability**.
 
-**~15,340 lines of Lean (core library; ~16,007 including root audit/example files) · `sorry`-free · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
+**~16,500 lines of Lean (core library; ~17,260 including root audit/example files) · `sorry`-free · Only the standard axioms `propext`, `Classical.choice`, `Quot.sound`**
 
 ## Highlights
 
-- **Soundness and completeness** for all **16 distinct** normal modal logics obtainable from subsets of {T, B, 4, D, 5}:
-  K, KT, KB, K4, K5, KD, KTB, S4, KB4, KDB, KD4, KD5, K45, KB5, KD45, S5
-- **Finite model property** via filtration for **all 16** logics: K, KT, KD, KB, S5, K4, S4, KD4, KTB, KDB, KB4, KB5, K5, KD5, K45, and KD45
-- **Decidability** of **all 16** logics as `DecidablePred` instances
+- **Soundness and completeness** for all **15 distinct** normal modal logics obtainable from subsets of {T, B, 4, D, 5}, given as 16 axiom systems:
+  K, KT, KB, K4, K5, KD, KTB, S4, KB4 = KB5, KDB, KD4, KD5, K45, KD45, S5 (the identity KB4 = KB5 is proved: `KB4_iff_KB5`)
+- **Distinctness**: the fifteen logics are pairwise distinct (`CubeSeparation.cube_distinct`, in `Metatheory/Separation.lean`): for any two, an instance of T, B, 4, D or 5 is provable in one and refuted in the other by a frame of at most three worlds
+- **Finite model property** via filtration for **all 16** axiom systems (15 logics): K, KT, KD, KB, S5, K4, S4, KD4, KTB, KDB, KB4, KB5, K5, KD5, K45, and KD45
+- **Decidability** of **all 16** axiom systems (15 logics) as `DecidablePred` instances
 - **Frame correspondence**: T ↔ Reflexive, B ↔ Symmetric, 4 ↔ Transitive, 5 ↔ Euclidean, D ↔ Serial
 - **Undefinability** of irreflexivity
-- **Craig interpolation** for modal logics K and S5 (fully proved)
-- **Makinson's lifting theorem**, instantiated at S5, transferring interpolation from a base logic to its consistent extensions
+- **Craig interpolation** for all 15 cube logics, by one generic theorem (`CubeInterpolation.craig_interpolation_cube`, in `Metatheory/InterpolationCube.lean`); earlier direct proofs for K and S5 are kept
 - **S4.3 lacks Craig interpolation**: a machine-checked *negative* result (`s43_no_interpolation`), using Maksimova's explicit witness and a finite countermodel — establishing that the cube's interpolation boundary is sharp
-- **Beth definability** theorem (fully proved)
-- **Disjunction property**: formal proof that all 16 cube logics lack the disjunction property
+- **Beth definability** for all 15 cube logics (`CubeInterpolation.beth_definability_cube`), and directly for K and S5
+- **Disjunction property**: formal proof that all 15 cube logics lack the disjunction property
 - **`modal_decide` tactic**: a reflection-based decision tactic for K-validity via finite model checking
-- **Universe-polymorphic semantics**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) and semantic consistency (`sem_cons`) are universe-polymorphic. The meta-theoretic results (canonical model, completeness, the Makinson lifting) are stated at universe `0`, which suffices because the canonical witness frame lives in `Type 0`.
+- **Universe-polymorphic semantics**: the core semantics (`Frame`, `forces`, `fValid`, `FValid`, `globalSemCsq`) and semantic consistency (`sem_cons`) are universe-polymorphic. The meta-theoretic results (canonical model, completeness) are stated at universe `0`, which suffices because the canonical witness frame lives in `Type 0`.
 - **Local vs. global consequence** with concrete counterexamples
 - **Full axiom audit** via `#print axioms` on every major theorem
 
@@ -37,7 +37,7 @@ The project systematically covers every normal modal logic formed by combining f
 | **D** | □φ → ◇φ | Seriality |
 | **5** | ◇φ → □◇φ | Euclidean |
 
-While 2⁵ = 32 subsets are possible, key collapse results (e.g., T implies D; T + 5 yields equivalence) reduce them to exactly **16 distinct logics**, all of which are formalized with full soundness and completeness.
+While 2⁵ = 32 subsets are possible, key collapse results (e.g., T implies D; T + 5 yields equivalence) reduce them to exactly **15 distinct logics** (16 axiom systems, since B + 4 ⊢ 5 and B + 5 ⊢ 4 make KB4 = KB5), all of which are formalized with full soundness and completeness.
 
 ```
           S5 = KTB45
@@ -61,12 +61,11 @@ ModalLogic/
 │   ├── BasicLemmas.lean        — Weakening, modus ponens, necessitation
 │   ├── SyntaxLemmas.lean       — Derived rule toolkit
 │   ├── DeductionTheorem.lean   — Deduction theorem (restricted form + counterexample)
-│   └── Experimental.lean       — Experimental: type-valued derivations, proof metrics (not imported)
 ├── Semantics/
 │   ├── Overview.lean           — Module overview: imports all semantics components
 │   ├── Frame.lean              — Frame definitions and relation properties
 │   ├── Semantics.lean          — Frames, models, forcing, validity (universe-polymorphic)
-│   ├── Soundness.lean          — Soundness theorem (all 16 logics)
+│   ├── Soundness.lean          — Soundness theorem (all 16 axiom systems)
 │   ├── Correspondence.lean     — Frame correspondence theory
 │   ├── Definability.lean       — Definable frame properties
 │   ├── Undefinability.lean     — Undefinability of irreflexivity
@@ -93,10 +92,13 @@ ModalLogic/
 │   ├── CrossSystem.lean        — Cross-system proof transfer (S4.3 ↔ S5, etc.)
 │   ├── Interpolation.lean      — Craig interpolation & Beth definability for K
 │   ├── InterpolationS5.lean    — Craig interpolation for S5
-│   ├── Makinson.lean           — Makinson's lifting theorem; instantiated at S5; S4.3 boundary
+│   ├── BethS5.lean             — Beth definability for S5
+│   ├── InterpolationCube.lean  — Generic Craig interpolation, Beth definability and completeness; instances for all 15 logics
+│   ├── Separation.lean         — The 15 logics are pairwise distinct (finite countermodels)
+│   ├── Makinson.lean           — S4.3: axioms, completeness, interpolation boundary (name historical)
 │   ├── S43NoInterpolation.lean — Machine-checked: S4.3 lacks Craig interpolation
 │   ├── MaximalHelpers.lean     — Simplified API for maximal consistent sets
-│   └── DisjunctionProperty.lean — All 16 cube logics lack the disjunction property
+│   └── DisjunctionProperty.lean — All 15 cube logics lack the disjunction property
 └── Cube.lean                   — Unified modal cube with hierarchy theorems
 ```
 
@@ -142,7 +144,7 @@ example (h : ∅ ⊢K p) : ∅ ⊢K □p := ProofK.nec h
 
 ## Craig Interpolation
 
-The project includes proofs of **Craig interpolation** for K, S5, and S4.3:
+The project proves **Craig interpolation** for all fifteen cube logics, and that it fails for S4.3:
 
 ### For K
 
@@ -154,21 +156,22 @@ The project includes proofs of **Craig interpolation** for K, S5, and S4.3:
 > If `S5 ⊢ φ ⊃ ψ`, then there exists an interpolant `θ` with
 > `vars θ ⊆ vars φ ∩ vars ψ`, `S5 ⊢ φ ⊃ θ`, and `S5 ⊢ θ ⊃ ψ`.
 
-### Makinson's lifting theorem (instantiated at S5)
+### For all fifteen cube logics
 
-> **Makinson's lifting theorem** (1971): if a base logic `L` has Craig
-> interpolation and is sound and complete on a frame class `𝓕`, then every
-> consistent normal extension of `L` whose axioms are valid on `𝓕` also has
-> Craig interpolation.
-
-The theorem `makinson` is stated with the base-interpolation hypothesis
-explicit, and `makinson_S5` instantiates it using the sorry-free S5
-interpolation result (`craig_interpolation_S5`). The lifting propagates
-interpolation *from* a base that already has it; it does not manufacture it.
+`CubeInterpolation.craig_interpolation_of_frames` proves interpolation for any axiom set `AX`
+and frame class `C` such that (1) the canonical frame of `AX` is in `C`, (2) `AX` is sound for `C`,
+and (3) `C` is closed under products of frames linked by a relation with the zig property.
+`craig_interpolation_cube` checks these for each logic of the cube: the canonical frame satisfies
+the frame condition of each of the logic's axioms (T, B, 4, D, 5); reflexivity, symmetry,
+transitivity and Euclideanness are preserved by the product componentwise, and seriality is
+preserved because of the zig property. The same hypotheses give completeness
+(`completeness_cube`), and with closure under renaming variables, Beth definability
+(`beth_definability_cube`). The results are known (Fitting and Kuznets 2015; Kuznets 2016);
+the proof here follows the semantic route.
 
 ### S4.3 lacks Craig interpolation (machine-checked negative result)
 
-The lifting **cannot** be seeded at S4.3, because S4.3 does not have the Craig
+The product-model method used for the cube logics **cannot** reach S4.3, because S4.3 does not have the Craig
 interpolation property. S4.3 is a modal counterpart of Dummett's logic LC, and
 interpolation provably fails for that family (Maksimova 1982); this is an
 instance of Maksimova's classification of the extensions of S4, sharpened for
@@ -185,7 +188,7 @@ shared vocabulary. The proof is `sorry`-free and depends only on the three
 standard axioms.
 
 The S4.3 file also records why the naive product-model method (which succeeds
-for K and S5) fails here: the product of two weakly connected pre-orders need
+for all fifteen cube logics) fails here: the product of two weakly connected pre-orders need
 not be weakly connected (squaring the chain 0 ≤ 1 ≤ 2 makes (1,2) and (2,1)
 incomparable yet both reachable from (0,0), validating S4 but refuting the .3
 axiom). Repairing this would require a superamalgamation of weakly connected
@@ -201,15 +204,15 @@ The proof architecture includes:
 - **Product model construction**: combining two V-bisimilar models into one
 - **Syntactic Craig interpolation**: the core theorem proved via the canonical model method
 - **Semantic interpolation**: derived from the syntactic version via soundness + completeness
-- **Craig interpolation theorem**: the standard formulation (for both K and S5)
-- **Beth definability**: implicit definability implies explicit definability (fully proved, for K)
-- **Product frame preservation**: product frames of equivalence frames are equivalence frames (for S5)
+- **Craig interpolation theorem**: the standard formulation (K, S5, and generically for all 15 logics)
+- **Beth definability**: implicit definability implies explicit definability (K, S5, and all 15 logics)
+- **Product frame preservation**: reflexivity, symmetry, transitivity and Euclideanness componentwise; seriality via the zig property
 - **Generalized V-bisimulation**: V-bisimulation machinery generalized to arbitrary axiom sets
 - **S4.3 extension**: S5 proves the .3 axiom; S4.3 frame correspondence results
 
 ## Disjunction Property
 
-The project includes a formal proof that **all 16 cube logics** do not have
+The project includes a formal proof that **all 15 cube logics** do not have
 the disjunction property:
 
 > The disjunction property states: if `⊢ φ ∨ ψ`, then `⊢ φ` or `⊢ ψ`.
@@ -219,7 +222,7 @@ in every normal modal logic (it unfolds to `¬p → ¬p`), but neither `⊢ p`
 nor `⊢ ¬p` is provable (by soundness + the one-element frame with
 appropriate valuation). A general theorem `DP_fails_of_valid_in_unit_frame`
 covers all axiom sets whose axioms are valid in the one-element frame,
-from which the 16 individual results follow as one-liners.
+from which the 16 individual results (one per axiom system) follow as one-liners.
 
 ## Proof Technique
 
@@ -240,26 +243,28 @@ Mechanized metatheory for modal logic has been pursued in Coq, Isabelle/HOL,
 Lean 3, and Lean 4.  The table below summarizes coverage of the closest
 prior work; one-paragraph deltas follow.  The headline distinction of the
 present development is **uniform soundness, completeness, finite model
-property, and decidability for all 16 normal modal logics in the modal cube**,
-together with **Craig interpolation for K and S5**, **Makinson's lifting
-theorem** (instantiated at S5), and a **machine-checked proof that S4.3 lacks
+property, and decidability for all 15 normal modal logics of the modal cube**,
+together with **Craig interpolation and Beth definability for all 15 logics** and a **machine-checked proof that S4.3 lacks
 Craig interpolation** — all in Lean 4 / Mathlib.
 
 | Project | Prover | Logics covered | Completeness | FMP | Decidability | CIP |
 |---|---|---|---|---|---|---|
-| **This project** | Lean 4 / Mathlib | All 16 cube logics + S4.3 | ✓ (16) | ✓ (16) | ✓ (16) | ✓ K, S5; S4.3 *lacks* CIP (proved) |
+| **This project** | Lean 4 / Mathlib | All 15 cube logics + S4.3 | ✓ (15) | ✓ (15) | ✓ (15) | ✓ (15); S4.3 *lacks* CIP (proved) |
+| Girlando & Montesi (arXiv 2610.04511, 2026) | Lean 4 / CSLib | The 15 cube logics, defined semantically | ✗ | ✗ | ✗ | ✗ |
 | Bentzen (CLAR 2021) | Lean 3 | K, T, S4, B, S5 | ✓ | ✗ | ✗ | ✗ |
 | From, AFP 2018 / JLC 2025 | Isabelle/HOL | K to S5 (epistemic; abstract canonical model) | ✓ | ✗ | ✗ | ✗ |
 | From (CPP 2025) | Isabelle/HOL | Synthetic-completeness framework | ✓ (framework) | ✗ | ✗ | ✗ |
 | Benzmüller, Claus & Sultana (PxTP 2015) | Isabelle/HOL (HOL embedding) | The cube via inclusion proofs | n/a (uses Sahlqvist) | ✗ | ✗ | ✗ |
 | Doczkal & Smolka (CPP 2012; JAR 2016; CPP 2018) | Coq/Ssreflect | K, K\*, CTL, PDL (incl. converse) | ✓ | ✓ | ✓ | ✗ |
 | Obendrauf et al. (ITP 2024) | Lean 4 / Mathlib | Coalition logic with common knowledge | ✓ | n/a | n/a | ✗ |
+| Wu & Goré (ITP 2019) | Lean 3 | K, KT, S4 (tableaux) | ✓ | — | ✓ (verified decision procedures) | ✗ |
+| Férée, van der Giessen, van Gool & Shillito (IJCAR 2024) | Coq | K, GL, iSL | — | — | — | ✓ uniform interpolation (implies Craig) |
 
 - **Bentzen** (Lean 3, CLAR 2021, LNAI 13040 pp. 459–467; repo `bbentzen/mpl`)
   formalizes a Henkin-style completeness proof for S5 in a Mendelson-style
   Hilbert system; the source covers K, T, S4, B, and S5 by adding/removing
   axioms.  No FMP, decidability, or interpolation.  The present project
-  is in Lean 4, covers the full 16-logic cube uniformly, and adds FMP,
+  is in Lean 4, covers the full 15-logic cube uniformly, and adds FMP,
   decidability, and Craig interpolation.
 
 - **Halkjær From** is the closest competitor.  Her *Epistemic Logic:
@@ -274,8 +279,8 @@ Craig interpolation** — all in Lean 4 / Mathlib.
   framework for synthetic completeness applicable across logics.  Our work
   is complementary in two respects: it is in Lean 4 / Mathlib (a different
   ecosystem), and it adds the finite model property, decidability instances,
-  Craig interpolation for K and S5, and a formalization of Makinson's
-  theorem for extensions of S4.3 — none of which are addressed by From.
+  Craig interpolation for all 15 cube logics, and the machine-checked failure of
+  interpolation for S4.3 — none of which are addressed by From.
 
 - **Benzmüller, Claus & Sultana** (PxTP 2015, EPTCS 186, pp. 27–41)
   *Systematic Verification of the Modal Logic Cube in Isabelle/HOL*
@@ -285,7 +290,7 @@ Craig interpolation** — all in Lean 4 / Mathlib.
   shelf rather than constructing canonical models.  Their goal is
   cube-internal hierarchy verification; ours is end-to-end metatheory
   (deep syntactic proof system, canonical model, soundness, completeness,
-  FMP, decidability) for all 16 logics including the D and 5 extensions.
+  FMP, decidability) for all 15 logics including the D and 5 extensions.
 
 - **Doczkal & Smolka** (and Doczkal & Bard, CPP 2018) formalize
   constructive soundness, completeness, decidability, and the small-model
@@ -334,7 +339,6 @@ Craig interpolation** — all in Lean 4 / Mathlib.
 - Obendrauf, Sven, Rineke Verbrugge, Helle Hvid Hansen, and Bryan Renne. *Lean Formalization of Completeness Proof for Coalition Logic with Common Knowledge.*  ITP 2024, LIPIcs vol. 309, paper 28.
 
 ### Background for our specific results
-- Makinson, David. *Some embedding theorems for modal logic.*  Notre Dame Journal of Formal Logic, 12:252–254, 1971.
 - Maksimova, Larisa. *Interpolation theorems in modal logic and amalgamable varieties of topological Boolean algebras.*  Algebra and Logic, 18, 1979.
 - Maksimova, Larisa. *Failure of the interpolation property in modal counterparts of Dummett's logic.*  Algebra and Logic, 21(6):690–694, 1982.  *(Primary source for the S4.3 non-interpolation result.)*
 - Kurucz, Agi, Frank Wolter, and Michael Zakharyaschev. *A non-uniform view of Craig interpolation in modal logics with linear frames.*  Journal of Symbolic Logic, 2024; arXiv:2312.05929.

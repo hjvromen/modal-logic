@@ -6,7 +6,8 @@ Authors: Huub Vromen
 # Syntactic Collapse Proofs via Semantic Bridge
 
 This file formalizes the key axiom collapses that reduce 32 possible combinations
-of {T, B, 4, D, 5} down to 16 distinct modal logics.
+of {T, B, 4, D, 5} down to 15 distinct modal logics. The development keeps 16
+axiom systems; two of them, KB4 and KB5, define the same logic (`KB4_iff_KB5`).
 
 ## Strategy: Semantic Bridge
 
@@ -28,6 +29,8 @@ with the available proof infrastructure.
 - `T5_proves_B`: T + 5 ⊢ B (reflexive + Euclidean frames validate symmetry)
 - `T5_proves_4`: T + 5 ⊢ 4 (reflexive + Euclidean frames validate transitivity)
 - `B5_proves_4`: B + 5 ⊢ 4 (symmetric + Euclidean frames validate transitivity)
+- `B4_proves_5`: B + 4 ⊢ 5 (symmetric + transitive frames validate the Euclidean property)
+- `KB4_iff_KB5`: KB4 and KB5 prove the same formulas (one logic, two axiomatizations)
 - `DB4_proves_T`: D + B + 4 ⊢ T (serial + symmetric + transitive frames validate reflexivity)
 - `DB5_proves_T`: D + B + 5 ⊢ T (derived from B+5⊢4 and D+B+4⊢T)
 
@@ -186,5 +189,47 @@ theorem DB5_proves_T : ∀ φ, (KDBAxioms ∪ K5Axioms) ⊢K (□ φ ⊃ φ) := 
     apply B5_proves_4 ψ |> fun h => proof_lift (by
     intro ψ hψ; cases hψ <;> simp_all [ KB5Axioms, KDAxioms, KBAxioms, K5Axioms ] ;) h;
   · exact DB4_proves_T φ
+
+/-!
+## § 5. B + 4 Collapse: KB4 = KB5
+
+Symmetric + transitive implies Euclidean, so the 5 axiom is derivable in KB4.
+Together with `B5_proves_4`, KB4 and KB5 are the same logic. This is why the
+32 subsets of {T, B, 4, D, 5} yield 15 distinct logics, not 16.
+-/
+
+/--
+**B + 4 ⊢ 5**: The 5 axiom `◇φ → □◇φ` is derivable from B + 4 axioms.
+
+**Semantic argument**: In symmetric + transitive frames, given R(w,u) with φ at u
+and R(w,w'): symmetry gives R(w',w), transitivity gives R(w',u), so ◇φ holds at w'.
+-/
+theorem B4_proves_5 : ∀ φ, KB4Axioms ⊢K (◇ φ ⊃ □(◇ φ)) := by
+  intro φ
+  apply completeness_KB4
+  intro F v hSymm hTrans w
+  simp [forces, dia, neg]
+  intro u hwu hu w' hww'
+  exact ⟨u, hTrans _ _ _ (hSymm _ _ hww') hwu, hu⟩
+
+/--
+**KB4 = KB5**: the two axiom systems prove exactly the same formulas.
+-/
+theorem KB4_iff_KB5 (φ : Form) : (KB4Axioms ⊢K φ) ↔ (KB5Axioms ⊢K φ) := by
+  constructor
+  · apply proof_lift
+    intro ψ hψ
+    simp only [KB4Axioms, Set.mem_union] at hψ
+    rcases hψ with hB | h4
+    · exact ProofK.hyp (Set.mem_union_left _ hB)
+    · obtain ⟨χ, rfl⟩ := h4
+      exact B5_proves_4 χ
+  · apply proof_lift
+    intro ψ hψ
+    simp only [KB5Axioms, Set.mem_union] at hψ
+    rcases hψ with hB | h5
+    · exact ProofK.hyp (Set.mem_union_left _ hB)
+    · obtain ⟨χ, rfl⟩ := h5
+      exact B4_proves_5 χ
 
 end Modal

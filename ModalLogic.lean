@@ -6,5 +6,9 @@ import ModalLogic.Metatheory.InterpolationS5
 import ModalLogic.Metatheory.DisjunctionProperty
 import ModalLogic.Metatheory.Makinson
 import ModalLogic.Metatheory.S43NoInterpolation
+import ModalLogic.Metatheory.Separation
+import ModalLogic.Metatheory.BethS5
+import ModalLogic.Metatheory.InterpolationCube
 import ModalLogic.Cube
 import ModalLogic.Semantics.ModalDecide
+import ModalLogic.Semantics.DecideCube

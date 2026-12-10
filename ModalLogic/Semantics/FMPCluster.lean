@@ -37,6 +37,7 @@ the witnesses b₁ and c₁ both lie in C₁, and R(a₁, c₁) follows from the
 - `fmp_KD45`: FMP for KD45 (serial + transitive + Euclidean frames)
 - `decidable_k45Valid`: `DecidablePred k45Valid`
 - `decidable_kd45Valid`: `DecidablePred kd45Valid`
+  (both instances are computable and live in `DecideCube.lean`)
 
 ## References
 
@@ -315,38 +316,6 @@ theorem serialTransEuclidSatisfiable_implies_bounded (φ : Form) :
       hfilt_forces⟩
 
 /-!
-## § 9. Decidability of Bounded Satisfiability
--/
-
-noncomputable instance decidable_finNTransEuclidSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNTransEuclidSatisfiable φ n) := by
-  unfold finNTransEuclidSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_finNSerialTransEuclidSatisfiable (φ : Form) (n : Nat) :
-    Decidable (finNSerialTransEuclidSatisfiable φ n) := by
-  unfold finNSerialTransEuclidSatisfiable; exact Classical.dec _
-
-noncomputable instance decidable_boundedTransEuclidSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedTransEuclidSatisfiable φ N) := by
-  unfold boundedTransEuclidSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNTransEuclidSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNTransEuclidSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-noncomputable instance decidable_boundedSerialTransEuclidSatisfiable (φ : Form) (N : Nat) :
-    Decidable (boundedSerialTransEuclidSatisfiable φ N) := by
-  unfold boundedSerialTransEuclidSatisfiable
-  rw [show (∃ n, n ≤ N ∧ finNSerialTransEuclidSatisfiable φ n) ↔
-      ∃ k : Fin (N + 1), finNSerialTransEuclidSatisfiable φ k.val from by
-    constructor
-    · rintro ⟨n, hn, hsat⟩; exact ⟨⟨n, by omega⟩, hsat⟩
-    · rintro ⟨⟨n, hn⟩, hsat⟩; exact ⟨n, by omega, hsat⟩]
-  exact inferInstance
-
-/-!
 ## § 10. Main Equivalences: Validity ↔ No Bounded Countermodel
 -/
 
@@ -374,15 +343,5 @@ theorem kd45Valid_iff_no_bounded_countermodel (φ : Form) :
     exact h this
   · intro h hsat
     exact h (serialTransEuclidSatisfiable_implies_bounded (∼φ) hsat)
-
-/-!
-## § 11. Decidability
--/
-
-noncomputable instance decidable_k45Valid : DecidablePred k45Valid := by
-  intro φ; rw [k45Valid_iff_no_bounded_countermodel]; exact inferInstance
-
-noncomputable instance decidable_kd45Valid : DecidablePred kd45Valid := by
-  intro φ; rw [kd45Valid_iff_no_bounded_countermodel]; exact inferInstance
 
 end Modal

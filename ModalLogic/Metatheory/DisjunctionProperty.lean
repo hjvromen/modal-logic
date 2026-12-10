@@ -135,8 +135,8 @@ theorem K_no_disjunction_property : ¬ DisjunctionProperty ∅ := by
 /-!
 ## § 5. General Framework: DP Fails for All Cube Logics
 
-The proof that DP fails generalises uniformly to all 16 normal modal logics
-in the modal cube. The key observation is that every axiom schema in the
+The proof that DP fails generalises uniformly to all 16 axiom systems
+of the modal cube (15 distinct logics). The key observation is that every axiom schema in the
 cube ({T, B, 4, D, 5}) is valid in the **one-element frame**
 `⟨Fin 1, fun _ _ => True⟩` under **any** valuation. Since this frame has
 exactly one world, we can set `var 0` to false (showing `var 0` is not provable)
@@ -151,7 +151,7 @@ private def w₀ : Fin 1 := 0
 in AX is valid in the one-element frame under all valuations, then
 AX does not have the disjunction property.
 
-This covers all 16 normal modal logics in the cube, since the T, B, 4, D,
+This covers all 16 axiom systems of the cube (15 logics), since the T, B, 4, D,
 and 5 axiom schemas are all valid in this frame.
 -/
 theorem DP_fails_of_valid_in_unit_frame (AX : Ctx)
